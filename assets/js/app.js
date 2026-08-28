@@ -383,29 +383,150 @@
     const fallback = $('#chartFallback');
     if (!frame || !fallback) return;
 
+    const loading = $('#chartLoading');
+
     if (location.protocol === 'file:') {
       frame.remove();
+      if (loading) loading.remove();
       fallback.hidden = false;
       return;
     }
 
     let loaded = false;
-    frame.addEventListener('load', () => { loaded = true; });
-    setTimeout(() => {
-      if (!loaded) fallback.hidden = false;
-    }, 5000);
+    frame.addEventListener('load', () => {
+      loaded = true;
+      fallback.hidden = true;
+      if (loading) loading.classList.add('is-done');
+    });
+
+    /* The frame is lazy, so it does not even begin fetching until it is near
+       the viewport. Starting the clock at page load would show the fallback
+       to anyone who takes more than a few seconds to scroll down here. */
+    let timer = 0;
+    function startClock() {
+      if (timer) return;
+      /* generous: the chart routinely takes fifteen-odd seconds to boot */
+      timer = setTimeout(() => {
+        if (loaded) return;
+        fallback.hidden = false;
+        if (loading) loading.classList.add('is-done');
+      }, 45000);
+    }
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries[0].isIntersecting) return;
+          startClock();
+          io.disconnect();
+        },
+        { rootMargin: '400px' }
+      );
+      io.observe(frame);
+    } else {
+      startClock();
+    }
   }
 
   /* =========================================================== tracker == */
 
-  /* The donation totals are published on X, not on-chain in a shape this page
-     can read without an RPC key. Until one is wired in we keep the em dash the
-     reference site uses rather than inventing a number. */
+  function money(value, decimals) {
+    if (value == null || !isFinite(value)) return null;
+    const abs = Math.abs(value);
+    if (abs >= 1e9) return '$' + (value / 1e9).toFixed(2) + 'B';
+    if (abs >= 1e6) return '$' + (value / 1e6).toFixed(2) + 'M';
+    if (abs >= 1e3) return '$' + (value / 1e3).toFixed(1) + 'K';
+    return '$' + value.toFixed(decimals == null ? 2 : decimals);
+  }
+
+  function price(value) {
+    if (value == null || !isFinite(value)) return null;
+    if (value >= 1) return '$' + value.toFixed(4);
+    /* sub-dollar memecoin prices need enough digits to mean anything */
+    return '$' + value.toPrecision(4).replace(/0+$/, '').replace(/\.$/, '');
+  }
+
+  function amount(value) {
+    if (value == null || !isFinite(value)) return null;
+    if (Number.isInteger(value)) return value.toLocaleString('en-US');
+    if (value >= 1000) return value.toFixed(0);
+    if (value >= 1) return value.toFixed(2);
+    return value.toFixed(4);
+  }
+
+  /* The headline is the SOL total routed to BCRF, converted at the live SOL
+     price — so the dollar figure moves with the market. It re-reads every
+     minute, and pauses while the tab is hidden. */
   function initTracker() {
     const usd = $('#trackUsd');
     const sol = $('#trackSol');
-    if (usd) usd.title = 'Published on @pinkcoinsolana with every transfer.';
-    if (sol) sol.title = 'Published on @pinkcoinsolana with every transfer.';
+    const meta = $('#trackerMeta');
+    const dot = $('#trackerLive');
+    const strip = $('#marketStrip');
+    if (!usd || !sol) return;
+
+    function fill(id, text, className) {
+      const el = $(id);
+      if (!el || text == null) return;
+      el.textContent = text;
+      if (className) el.className = className;
+    }
+
+    function clock() {
+      try {
+        return new Date().toLocaleTimeString();
+      } catch {
+        return '';
+      }
+    }
+
+    function render(data) {
+      const donated = data.donated || {};
+      const market = data.market || {};
+
+      if (donated.sol != null) {
+        usd.textContent = donated.usd != null ? money(donated.usd) : amount(donated.sol) + ' SOL';
+        sol.textContent = amount(donated.sol);
+
+        const parts = ['Donated to BCRF'];
+        if (data.solPrice) parts.push(amount(donated.sol) + ' SOL at $' + data.solPrice.toFixed(2));
+        parts.push(clock());
+        if (meta) meta.textContent = parts.join(' · ');
+        if (dot) dot.classList.add('is-live');
+
+        usd.title = 'The SOL total routed to BCRF, valued at the live SOL price.';
+      }
+
+      if (market.priceUsd != null && strip) {
+        strip.hidden = false;
+        fill('#mPrice', price(market.priceUsd));
+        fill('#mCap', money(market.marketCap));
+        fill('#mVol', money(market.volume24h));
+        fill('#mLiq', money(market.liquidityUsd));
+
+        if (market.change24h != null) {
+          const up = market.change24h >= 0;
+          fill('#mChange', (up ? '+' : '') + market.change24h.toFixed(1) + '%', up ? 'is-up' : 'is-down');
+        }
+      }
+    }
+
+    function load() {
+      if (document.hidden) return;
+      fetch('/api/tracker', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error('tracker ' + res.status))))
+        .then(render)
+        .catch(() => {
+          if (dot) dot.classList.remove('is-live');
+          if (meta) meta.textContent = 'Tracker unreachable — retrying';
+        });
+    }
+
+    load();
+    setInterval(load, 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) load();
+    });
   }
 
   /* ============================================================== boot == */

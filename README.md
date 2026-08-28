@@ -13,7 +13,9 @@ runtime dependencies.
 | Section | Notes |
 | --- | --- |
 | Hero | WebGL plasma, falling petal/ribbon canvas, and a **3D coin** built from DOM nodes — two faces plus a hundred-slat knurled rim. Drag it to spin, fling it, double-click to flip, arrow keys work too. |
-| Why pink / Where fees go / Tracker / BCRF / Chart / How to buy | Copy and figures follow the reference site. Dexscreener chart with a graceful fallback when the embed is blocked. |
+| Why pink / Where fees go / BCRF / How to buy | Copy and figures follow the reference site. |
+| **Live tracker** | The SOL total routed to BCRF, valued at the live SOL price, refreshed every minute — plus a strip of live $PINK price, market cap, 24h volume and liquidity. |
+| Chart | The Dexscreener embed for the PINK/SOL pair, light themed, with a fallback card if the frame is blocked. |
 | **PFP generator** | Drop a picture, get it back in PINK COIN colours. One button, no settings. |
 | Arcade | Coin Catcher, Ribbon Jump, Pink Match. Hand-written, scores in `localStorage`. |
 
@@ -64,8 +66,9 @@ fal-ai/nano-banana/edit       (Gemini 2.5 Flash Image)
 npx vercel dev
 ```
 
-That serves the page **and** `/api/pinkify`. For markup-and-CSS work a plain
-static server is enough — the generator just falls back to instant mode:
+That serves the page **and** the two functions. For markup-and-CSS work a plain
+static server is enough — the generator falls back to instant mode and the
+tracker shows its dashes:
 
 ```bash
 npm start
@@ -89,6 +92,7 @@ output directory — it is a static site with one function.
 ```
 index.html              one page, all sections
 api/pinkify.js          fal.ai proxy: submit + poll + capability ping
+api/tracker.js          donation total, wallet, live SOL price and market data
 assets/css/style.css    palette, layout, the 3D coin, every component
 assets/css/generator.css the pinkifier panels
 assets/js/fx.js         WebGL plasma, petal field, confetti
@@ -96,16 +100,20 @@ assets/js/coin.js       the 3D coin: geometry, drag, momentum, sway
 assets/js/app.js        loader, cursor, nav, reveals, counters, copy buttons
 assets/js/generator.js  upload, AI call, canvas fallback, compare slider
 assets/js/arcade.js     three games on one canvas
-assets/img/logo.jpg     logo, favicon and OG image
+assets/img/newlogo.png  the logo: favicon, apple-touch-icon and brand mark
+assets/img/logo.jpg     the opaque version, used for OG and Twitter cards
 ```
 
 ---
 
 ## Notes
 
-* The donation totals in the tracker are placeholders (`—`). They are published
-  per transfer on [@pinkcoinsolana](https://x.com/pinkcoinsolana); wiring them up
-  live needs a Solana RPC key, which the site does not currently have.
+* The tracker's SOL total comes from `DONATED_SOL` (default 754). pump.fun's
+  coin API exposes `is_charity` but no donated figure, so there is nothing to
+  read it from yet — [`api/tracker.js`](api/tracker.js) checks for one on every
+  call and will use it the moment it appears. The USD figure beside it is live
+  either way: it is that SOL total at the current SOL price, re-read every
+  minute, so the tracker moves with the market exactly like the reference site.
 * `prefers-reduced-motion` is honoured throughout: the plasma, petals, confetti,
   coin sway and every reveal stand still.
 

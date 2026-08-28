@@ -19,8 +19,8 @@
 <meta name="twitter:description" content="One color. Every trench. 100% of creator fees to breast cancer research.">
 <meta name="twitter:image" content="/assets/img/logo.jpg">
 
-<link rel="icon" type="image/jpeg" href="/assets/img/logo.jpg">
-<link rel="apple-touch-icon" href="/assets/img/logo.jpg">
+<link rel="icon" type="image/png" href="/assets/img/newlogo.png">
+<link rel="apple-touch-icon" href="/assets/img/newlogo.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +51,6 @@
       <stop offset="0.78" stop-color="#f0018f"/>
       <stop offset="1" stop-color="#b60077"/>
     </radialGradient>
-    
   </defs>
   <symbol id="i-ribbon" viewBox="0 0 24 24">
     <path d="M9 22c1.5-3.5 3-6.5 3-9 6-2.5 6-9 0-10.5C6 4 6 10.5 12 13c0 2.5 1.5 5.5 3 9"/>
@@ -122,7 +121,7 @@
 <!-- ═════════════════════════════════════════════════════════════ nav ── -->
 <header class="nav" id="nav">
   <a class="brand" href="#top" data-magnetic>
-    <span class="brand__mark"><img src="/assets/img/logo.jpg" alt="PINK COIN logo" width="38" height="38"></span>
+    <span class="brand__mark"><img src="/assets/img/newlogo.png" alt="PINK COIN logo" width="38" height="38"></span>
     PINKCOIN
   </a>
 
@@ -373,13 +372,27 @@
 <!-- ═══════════════════════════════════════════════════════ tracker ── -->
 <section class="sec sec--pink" id="tracker">
   <div class="wrap">
-    <div class="eyebrow reveal">Live tracker</div>
-    <h2 class="h-lg reveal">Donated to BCRF so far</h2>
+    <div class="tracker-head reveal">
+      <p class="eyebrow eyebrow--center">Donated to BCRF so far</p>
+      <div class="tracker-big" id="trackUsd">—</div>
+      <p class="tracker-sub">
+        <span class="live-dot" id="trackerLive"></span>
+        <span id="trackerMeta">Reading the chain…</span>
+      </p>
+    </div>
 
     <div class="tracker">
-      <div class="tile reveal" data-delay="1"><b id="trackUsd">—</b><small>Donated to BCRF</small></div>
-      <div class="tile reveal" data-delay="2"><b id="trackSol">—</b><small>SOL donated</small></div>
-      <div class="tile reveal" data-delay="3"><b>100%</b><small>Routed to BCRF</small></div>
+      <div class="tile reveal" data-delay="1"><b id="trackSol">—</b><small>SOL donated</small></div>
+      <div class="tile reveal" data-delay="2"><b>100%</b><small>Routed to BCRF</small></div>
+    </div>
+
+    <div class="ticker reveal" data-delay="2" id="marketStrip" hidden>
+      <span class="ticker__dot"></span>
+      <span class="ticker__item">$PINK <b id="mPrice">—</b></span>
+      <span class="ticker__item">24h <b id="mChange">—</b></span>
+      <span class="ticker__item">Market cap <b id="mCap">—</b></span>
+      <span class="ticker__item">24h volume <b id="mVol">—</b></span>
+      <span class="ticker__item">Liquidity <b id="mLiq">—</b></span>
     </div>
 
     <div class="ca reveal" data-delay="3" style="margin-top:26px;max-width:none">
@@ -451,12 +464,8 @@
   </div>
 </section>
 
-<svg class="divider divider--to-pink" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M0,50 C260,0 520,90 780,44 C1020,2 1220,70 1440,36 L1440,100 L0,100 Z"/>
-</svg>
-
 <!-- ═════════════════════════════════════════════════════════ chart ── -->
-<section class="sec sec--pink" id="chart">
+<section class="sec sec--cream" id="chart">
   <div class="wrap">
     <div class="eyebrow reveal">04 — The market</div>
     <h2 class="h-lg reveal">Live chart</h2>
@@ -466,10 +475,11 @@
 
     <div class="chart-frame reveal" data-delay="2">
       <iframe id="dexFrame"
-              src="https://dexscreener.com/solana/AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump?embed=1&theme=dark&trades=0&info=0"
+              src="https://dexscreener.com/solana/6SyCrkBegBRNRP5rVHn6G1bPsbyoBStZneS2wpiCw1db?embed=1&amp;loadChartSettings=0&amp;chartLeftToolbar=0&amp;chartTheme=light&amp;theme=light&amp;chartStyle=0&amp;chartType=usd&amp;interval=15"
               title="PINK COIN live chart on Dexscreener"
-              loading="lazy"
-              referrerpolicy="no-referrer"></iframe>
+              loading="lazy"></iframe>
+
+      <div class="chart-loading" id="chartLoading"><span class="spinner spinner--sm"></span> Loading the chart…</div>
 
       <div class="chart-fallback" id="chartFallback" hidden>
         <svg class="ico" style="width:56px;height:56px"><use href="#i-chart"/></svg>
@@ -478,9 +488,10 @@
           This happens when the page is opened as a local file, or when an ad blocker blocks the embed.
           It works on the live domain.
         </p>
-        <a class="btn btn--onpink" href="https://dexscreener.com/solana/AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump" target="_blank" rel="noopener">
-          Open live chart <svg class="ico"><use href="#i-external"/></svg>
-        </a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <a class="btn" href="https://dexscreener.com/solana/6SyCrkBegBRNRP5rVHn6G1bPsbyoBStZneS2wpiCw1db" target="_blank" rel="noopener">Open on Dexscreener <svg class="ico"><use href="#i-external"/></svg></a>
+          <a class="btn btn--ghost" href="https://www.geckoterminal.com/solana/pools/6SyCrkBegBRNRP5rVHn6G1bPsbyoBStZneS2wpiCw1db" target="_blank" rel="noopener">GeckoTerminal <svg class="ico"><use href="#i-external"/></svg></a>
+        </div>
       </div>
     </div>
 
@@ -490,12 +501,8 @@
   </div>
 </section>
 
-<svg class="divider divider--to-cream" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M0,44 C240,96 480,4 720,44 C960,84 1200,10 1440,52 L1440,100 L0,100 Z"/>
-</svg>
-
 <!-- ═══════════════════════════════════════════════════════════ buy ── -->
-<section class="sec sec--cream" id="buy">
+<section class="sec sec--petal" id="buy">
   <div class="wrap">
     <div class="eyebrow reveal">05 — Get some</div>
     <h2 class="h-lg reveal">How to buy</h2>
@@ -579,6 +586,9 @@
         </div>
 
         <div class="gen__actions">
+          <button class="btn btn--ghost btn--block" id="browseBtn" type="button" data-magnetic>
+            <svg class="ico"><use href="#i-image"/></svg> <span>Upload an image</span>
+          </button>
           <button class="btn btn--big btn--block" id="goBtn" data-magnetic disabled>
             <svg class="ico ico--fill"><use href="#i-sparkle"/></svg> <span>Pinkify</span>
           </button>
@@ -705,7 +715,7 @@
   <div class="wrap">
     <div class="footer__top">
       <a class="brand" href="#top">
-        <span class="brand__mark"><img src="/assets/img/logo.jpg" alt="" width="38" height="38"></span> PINKCOIN
+        <span class="brand__mark"><img src="/assets/img/newlogo.png" alt="" width="38" height="38"></span> PINKCOIN
       </a>
       <nav class="footer__links">
         <a href="https://x.com/pinkcoinsolana" target="_blank" rel="noopener">X</a>

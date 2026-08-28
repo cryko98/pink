@@ -49,6 +49,7 @@
     el.file = $('#fileInput');
     el.preview = $('#preview');
     el.clear = $('#dropClear');
+    el.browse = $('#browseBtn');
     el.go = $('#goBtn');
     el.error = $('#genError');
     el.badge = $('#genBadge');
@@ -418,6 +419,9 @@
 
   function initInput() {
     el.file.addEventListener('change', (e) => acceptFile(e.target.files && e.target.files[0]));
+
+    /* an explicit button, for anyone who does not realise the panel is clickable */
+    if (el.browse) el.browse.addEventListener('click', () => el.file.click());
 
     el.clear.addEventListener('click', (e) => {
       e.stopPropagation();

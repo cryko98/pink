@@ -141,9 +141,12 @@
 
 .drop.has-image { border-style: solid; border-color: var(--pink); }
 
+/* above the preview, so a second picture can be dropped straight onto the
+   first one instead of having to clear it first */
 .drop input[type='file'] {
   position: absolute;
   inset: 0;
+  z-index: 2;
   opacity: 0;
   cursor: pointer;
 }
@@ -189,6 +192,7 @@
 .drop img.preview {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -340,8 +344,8 @@
 
 .gen textarea { resize: vertical; min-height: 74px; }
 
-.gen__actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
-.gen__actions .btn { flex: 1; min-width: 152px; justify-content: center; }
+.gen__actions { display: grid; gap: 10px; margin-top: 20px; }
+.gen__actions .btn { justify-content: center; }
 
 .mode-switch {
   display: flex;

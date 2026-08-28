@@ -62,6 +62,10 @@ body.is-locked { overflow: hidden; }
 
 img, svg, canvas, iframe { display: block; max-width: 100%; }
 
+/* A class that sets `display` beats the UA rule for [hidden], which quietly
+   left overlays like the chart fallback painted over everything. */
+[hidden] { display: none !important; }
+
 a { color: inherit; text-decoration: none; }
 
 button, input, textarea, select { font: inherit; color: inherit; }
@@ -282,18 +286,15 @@ p { margin: 0 0 1em; }
 }
 
 .brand__mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), 0 6px 20px rgba(122, 0, 74, 0.3);
+  width: 40px;
+  height: 40px;
   flex: none;
   transition: transform 0.5s var(--bounce);
 }
 
 .brand:hover .brand__mark { transform: rotate(-12deg) scale(1.08); }
 
-.brand__mark img { width: 100%; height: 100%; object-fit: cover; }
+.brand__mark img { width: 100%; height: 100%; object-fit: contain; }
 
 .nav__links {
   display: flex;
@@ -826,6 +827,7 @@ section { position: relative; }
 .coin3d__face svg { width: 100%; height: 100%; }
 
 
+
 /* rim: a stack of thin slats, generated in JS, forming the cylinder wall */
 .coin3d__rim { position: absolute; inset: 0; transform-style: preserve-3d; }
 
@@ -1221,6 +1223,100 @@ section { position: relative; }
   opacity: 0.85;
 }
 
+/* the headline donation figure --------------------------------------- */
+
+.tracker-head { text-align: center; margin-top: 6px; }
+
+.eyebrow--center { justify-content: center; }
+.eyebrow--center::after { display: none; }
+
+.tracker-big {
+  font-size: clamp(56px, 13vw, 168px);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 0.92;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 10px 50px rgba(122, 0, 74, 0.35);
+}
+
+.tracker-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.9;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  flex: none;
+  transition: background-color 0.4s;
+}
+
+.live-dot.is-live {
+  background: #7bf1a8;
+  box-shadow: 0 0 0 0 rgba(123, 241, 168, 0.8);
+  animation: livePulse 2s infinite;
+}
+
+/* two tiles instead of three once the headline carries the USD figure */
+.tracker { margin-top: 40px; }
+
+@media (min-width: 781px) {
+  .tracker { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+
+/* live market strip under the tracker tiles ---------------------------- */
+
+.ticker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+  margin-top: 22px;
+  padding: 14px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ticker__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7bf1a8;
+  box-shadow: 0 0 0 0 rgba(123, 241, 168, 0.8);
+  animation: livePulse 2s infinite;
+  flex: none;
+}
+
+.ticker__item { white-space: nowrap; opacity: 0.85; }
+
+.ticker__item b {
+  font-family: var(--display);
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  margin-left: 7px;
+  opacity: 1;
+}
+
+.ticker__item b.is-up { color: #b9ffd6; }
+.ticker__item b.is-down { color: #ffd6e4; }
+
 /* ---------------------------------------------------------------- bcrf */
 
 .bcrf-stats {
@@ -1276,15 +1372,15 @@ section { position: relative; }
   position: relative;
   border-radius: var(--radius);
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.14);
-  aspect-ratio: 16 / 9;
-  min-height: 420px;
+  border: 2px solid rgba(254, 1, 154, 0.16);
+  background: #fff;
+  /* the proportions Dexscreener ships its embed with */
+  aspect-ratio: 4 / 5;
   margin-top: 34px;
-  box-shadow: 0 26px 70px rgba(122, 0, 74, 0.3);
+  box-shadow: var(--shadow-soft);
 }
 
-.chart-frame iframe { width: 100%; height: 100%; border: 0; }
+.chart-frame iframe { width: 100%; height: 100%; border: 0; background: #fff; }
 
 .chart-fallback {
   position: absolute;
@@ -1295,10 +1391,49 @@ section { position: relative; }
   gap: 14px;
   text-align: center;
   padding: 30px;
-  background: linear-gradient(150deg, #ff2ba6, var(--rose));
+  background: #fff;
+  color: var(--plum);
 }
 
-@media (max-width: 700px) { .chart-frame { aspect-ratio: 3 / 4; min-height: 520px; } }
+.chart-fallback .ico { color: var(--pink); }
+
+/* the embed is a heavy third-party app and takes a good few seconds to boot,
+   so the panel says so instead of sitting there as a blank white rectangle */
+.chart-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  gap: 12px;
+  place-content: center;
+  align-items: center;
+  background: #fff;
+  color: var(--plum);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  transition: opacity 0.4s, visibility 0.4s;
+}
+
+.chart-loading.is-done { opacity: 0; visibility: hidden; }
+
+.spinner--sm {
+  width: 26px;
+  height: 26px;
+  border-width: 3px;
+  border-style: solid;
+  border-radius: 50%;
+  border-color: var(--blush);
+  border-top-color: var(--pink);
+  display: block;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (min-width: 1400px) { .chart-frame { aspect-ratio: 20 / 13; } }
 
 /* ------------------------------------------------------------ how to buy */
 
@@ -1315,7 +1450,7 @@ section { position: relative; }
 
 .buy__step {
   position: relative;
-  padding: 62px 22px 26px;
+  padding: 26px 22px;
   border-radius: var(--radius);
   background: #fff;
   border: 2px solid rgba(254, 1, 154, 0.14);
@@ -1328,16 +1463,18 @@ section { position: relative; }
   box-shadow: var(--shadow-lift);
 }
 
+/* in the flow, not absolutely placed: a heading that wraps to two lines can
+   never end up underneath the number */
 .buy__step::before {
   counter-increment: buy;
   content: '0' counter(buy);
-  position: absolute;
-  top: 16px;
-  left: 22px;
-  font-size: 48px;
+  display: block;
+  font-size: 46px;
+  line-height: 1;
   font-weight: 900;
   letter-spacing: -0.06em;
   color: var(--blush);
+  margin-bottom: 14px;
   transition: color 0.4s;
 }
 
