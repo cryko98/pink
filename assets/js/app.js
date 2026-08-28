@@ -1,0 +1,430 @@
+/* ============================================================================
+   PINK COIN — app.js
+   Chrome for the page: loader, cursor, nav, scroll reveals, counters,
+   magnetic buttons, card tilt, copy-to-clipboard, chart fallback.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const PINK = (window.PINK = window.PINK || {});
+  const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  /* ============================================================= toast == */
+
+  let toastTimer = 0;
+  function toast(message) {
+    const el = $('#toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('is-up');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-up'), 2600);
+  }
+  PINK.toast = toast;
+
+  /* ============================================================ loader == */
+
+  function runLoader() {
+    const loader = $('#loader');
+    const count = $('#loaderCount');
+    if (!loader) return;
+
+    let pct = 0;
+    const tick = setInterval(() => {
+      pct = Math.min(100, pct + 3 + Math.random() * 11);
+      if (count) count.textContent = Math.floor(pct) + '%';
+      if (pct >= 100) clearInterval(tick);
+    }, 70);
+
+    const finish = () => {
+      clearInterval(tick);
+      if (count) count.textContent = '100%';
+      setTimeout(() => {
+        loader.classList.add('is-done');
+        document.body.classList.remove('is-locked');
+        setTimeout(() => loader.remove(), 800);
+      }, 260);
+    };
+
+    document.body.classList.add('is-locked');
+    if (document.readyState === 'complete') setTimeout(finish, 600);
+    else window.addEventListener('load', () => setTimeout(finish, 500));
+    /* never trap the page behind a stuck asset */
+    setTimeout(finish, 4200);
+  }
+
+  /* ============================================================ cursor == */
+
+  function initCursor() {
+    if (REDUCED || window.matchMedia('(pointer: coarse)').matches) return;
+    const ring = $('#cursor');
+    const dot = $('#cursorDot');
+    if (!ring || !dot) return;
+
+    let x = window.innerWidth / 2;
+    let y = window.innerHeight / 2;
+    let rx = x;
+    let ry = y;
+
+    document.addEventListener('pointermove', (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      dot.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      ring.classList.remove('is-hidden');
+      dot.classList.remove('is-hidden');
+    });
+
+    document.addEventListener('pointerleave', () => {
+      ring.classList.add('is-hidden');
+      dot.classList.add('is-hidden');
+    });
+
+    (function loop() {
+      rx += (x - rx) * 0.16;
+      ry += (y - ry) * 0.16;
+      ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
+      requestAnimationFrame(loop);
+    })();
+
+    const hot = 'a, button, .card, .style, .tab, input, textarea, select, [data-magnetic], .drop, .compare__handle';
+    document.addEventListener('pointerover', (e) => {
+      if (e.target.closest && e.target.closest(hot)) ring.classList.add('is-hot');
+    });
+    document.addEventListener('pointerout', (e) => {
+      if (e.target.closest && e.target.closest(hot)) ring.classList.remove('is-hot');
+    });
+  }
+
+  /* =============================================================== nav == */
+
+  function initNav() {
+    const nav = $('#nav');
+    const burger = $('#burger');
+    const drawer = $('#drawer');
+    const bar = $('#progressBar');
+    let lastY = window.scrollY;
+
+    function onScroll() {
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (bar) bar.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+
+      if (nav) {
+        nav.classList.toggle('is-stuck', y > 30);
+        const goingDown = y > lastY && y > 460;
+        nav.classList.toggle('is-hidden', goingDown && !drawer.classList.contains('is-open'));
+      }
+      lastY = y;
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    function closeDrawer() {
+      drawer.classList.remove('is-open');
+      burger.classList.remove('is-open');
+      burger.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('is-locked');
+    }
+
+    if (burger && drawer) {
+      burger.addEventListener('click', () => {
+        const open = drawer.classList.toggle('is-open');
+        burger.classList.toggle('is-open', open);
+        burger.setAttribute('aria-expanded', String(open));
+        document.body.classList.toggle('is-locked', open);
+      });
+      $$('a', drawer).forEach((a) => a.addEventListener('click', closeDrawer));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+      });
+    }
+
+    /* scroll spy */
+    const links = $$('.nav__link[href^="#"]');
+    const sections = links
+      .map((a) => ({ link: a, el: document.getElementById(a.getAttribute('href').slice(1)) }))
+      .filter((s) => s.el);
+
+    if (sections.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const match = sections.find((s) => s.el === entry.target);
+            if (!match) return;
+            links.forEach((l) => l.classList.remove('is-active'));
+            match.link.classList.add('is-active');
+          });
+        },
+        { rootMargin: '-45% 0px -50% 0px' }
+      );
+      sections.forEach((s) => io.observe(s.el));
+    }
+  }
+
+  /* ============================================================ reveal == */
+
+  function initReveal() {
+    const items = $$('.reveal').filter((el) => !el.classList.contains('is-in'));
+    if (!items.length) return;
+
+    if (!('IntersectionObserver' in window) || REDUCED) {
+      items.forEach((el) => el.classList.add('is-in'));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -12% 0px', threshold: 0.08 }
+    );
+    items.forEach((el) => io.observe(el));
+  }
+
+  /* ========================================================== counters == */
+
+  function initCounters() {
+    const nodes = $$('[data-count]');
+    if (!nodes.length) return;
+
+    function run(el) {
+      const target = parseFloat(el.dataset.count);
+      const decimals = parseInt(el.dataset.decimals || '0', 10);
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      const duration = 1500;
+      const start = performance.now();
+
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = prefix + (target * eased).toFixed(decimals) + suffix;
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    if (!('IntersectionObserver' in window) || REDUCED) {
+      nodes.forEach((el) => {
+        el.textContent =
+          (el.dataset.prefix || '') +
+          parseFloat(el.dataset.count).toFixed(parseInt(el.dataset.decimals || '0', 10)) +
+          (el.dataset.suffix || '');
+      });
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            run(entry.target);
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+    nodes.forEach((el) => io.observe(el));
+  }
+
+  /* ========================================================== magnetic == */
+
+  function initMagnetic() {
+    if (REDUCED || window.matchMedia('(pointer: coarse)').matches) return;
+
+    $$('[data-magnetic]').forEach((el) => {
+      let raf = 0;
+      let tx = 0;
+      let ty = 0;
+      let cx = 0;
+      let cy = 0;
+
+      function loop() {
+        cx += (tx - cx) * 0.18;
+        cy += (ty - cy) * 0.18;
+        el.style.transform = 'translate(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px)';
+        if (Math.abs(tx - cx) > 0.1 || Math.abs(ty - cy) > 0.1) raf = requestAnimationFrame(loop);
+        else raf = 0;
+      }
+
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        tx = (e.clientX - (r.left + r.width / 2)) * 0.3;
+        ty = (e.clientY - (r.top + r.height / 2)) * 0.42;
+        if (!raf) raf = requestAnimationFrame(loop);
+      });
+
+      el.addEventListener('pointerleave', () => {
+        tx = 0;
+        ty = 0;
+        if (!raf) raf = requestAnimationFrame(loop);
+      });
+    });
+  }
+
+  /* ============================================================== tilt == */
+
+  function initTilt() {
+    $$('.card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', e.clientX - r.left + 'px');
+        card.style.setProperty('--my', e.clientY - r.top + 'px');
+
+        if (REDUCED || !card.hasAttribute('data-tilt')) return;
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform =
+          'perspective(900px) rotateX(' + (-py * 5).toFixed(2) + 'deg) rotateY(' +
+          (px * 6).toFixed(2) + 'deg) translateY(-5px)';
+      });
+
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+
+  /* ========================================================== hero coin == */
+
+  function initCoinParallax() {
+    const coin = $('#coin');
+    if (!coin || REDUCED) return;
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        const px = e.clientX / window.innerWidth - 0.5;
+        const py = e.clientY / window.innerHeight - 0.5;
+        coin.style.setProperty(
+          'transform',
+          'rotateY(' + (px * 22).toFixed(2) + 'deg) rotateX(' + (-py * 16).toFixed(2) + 'deg)'
+        );
+      },
+      { passive: true }
+    );
+  }
+
+  /* ============================================================== copy == */
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      /* clipboard API needs a secure context — fall back to the old trick */
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+  }
+  PINK.copyText = copyText;
+
+  function initCopy() {
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-copy]');
+      if (!btn) return;
+      e.preventDefault();
+
+      const ok = await copyText(btn.dataset.copy);
+      if (!ok) {
+        toast('Copy failed — select it by hand.');
+        return;
+      }
+
+      const original = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('is-copied');
+      toast('Contract address copied.');
+
+      const r = btn.getBoundingClientRect();
+      if (PINK.burst) PINK.burst(r.left + r.width / 2, r.top + r.height / 2, 40);
+
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.classList.remove('is-copied');
+      }, 1800);
+    });
+  }
+
+  /* =========================================================== headline == */
+
+  function initSplitHeadline() {
+    const h1 = $('.hero h1');
+    if (!h1 || REDUCED) return;
+    const words = $$('.split-word > i', h1);
+    words.forEach((w, i) => {
+      w.style.transitionDelay = 0.35 + i * 0.075 + 's';
+    });
+  }
+
+  /* ============================================================= chart == */
+
+  function initChart() {
+    const frame = $('#dexFrame');
+    const fallback = $('#chartFallback');
+    if (!frame || !fallback) return;
+
+    if (location.protocol === 'file:') {
+      frame.remove();
+      fallback.hidden = false;
+      return;
+    }
+
+    let loaded = false;
+    frame.addEventListener('load', () => { loaded = true; });
+    setTimeout(() => {
+      if (!loaded) fallback.hidden = false;
+    }, 5000);
+  }
+
+  /* =========================================================== tracker == */
+
+  /* The donation totals are published on X, not on-chain in a shape this page
+     can read without an RPC key. Until one is wired in we keep the em dash the
+     reference site uses rather than inventing a number. */
+  function initTracker() {
+    const usd = $('#trackUsd');
+    const sol = $('#trackSol');
+    if (usd) usd.title = 'Published on @pinkcoinsolana with every transfer.';
+    if (sol) sol.title = 'Published on @pinkcoinsolana with every transfer.';
+  }
+
+  /* ============================================================== boot == */
+
+  function boot() {
+    runLoader();
+    initCursor();
+    initNav();
+    initReveal();
+    initCounters();
+    initMagnetic();
+    initTilt();
+    initCoinParallax();
+    initCopy();
+    initSplitHeadline();
+    initChart();
+    initTracker();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

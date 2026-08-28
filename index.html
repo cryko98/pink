@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PINK COIN — 100% of creator fees to breast cancer research</title>
+<meta name="description" content="The trenches picked a color. 100% of PINK COIN creator fees go to the Breast Cancer Research Foundation, routed through pump.fun's charity feature with Donate.gg. Pinkify your PFP in the on-site generator.">
+<meta name="theme-color" content="#FE019A">
+<link rel="canonical" href="https://pinkcoin.fun/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="PINK COIN">
+<meta property="og:description" content="One color. Every trench. 100% of creator fees to breast cancer research.">
+<meta property="og:url" content="https://pinkcoin.fun/">
+<meta property="og:image" content="/assets/img/logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@pinkcoinsolana">
+<meta name="twitter:title" content="PINK COIN">
+<meta name="twitter:description" content="One color. Every trench. 100% of creator fees to breast cancer research.">
+<meta name="twitter:image" content="/assets/img/logo.jpg">
+
+<link rel="icon" type="image/jpeg" href="/assets/img/logo.jpg">
+<link rel="apple-touch-icon" href="/assets/img/logo.jpg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/generator.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════ svg sprite ── -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- the raised faces of the P, the heart and the ribbon: lit from upper left -->
+    <linearGradient id="glyphGrad" x1="0.15" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#ffc9ea"/>
+      <stop offset="1" stop-color="#ff9ad8"/>
+    </linearGradient>
+    <!-- the extruded side wall of those same shapes -->
+    <linearGradient id="glyphSide" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#e5449f"/>
+      <stop offset="1" stop-color="#a1006a"/>
+    </linearGradient>
+    <linearGradient id="ribbonGrad" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#ffb8e4"/>
+      <stop offset="0.45" stop-color="#ff6ec7"/>
+      <stop offset="1" stop-color="#d6008a"/>
+    </linearGradient>
+    <radialGradient id="faceGrad" cx="0.34" cy="0.26" r="0.85">
+      <stop offset="0" stop-color="#ff8ed3"/>
+      <stop offset="0.42" stop-color="#ff3aab"/>
+      <stop offset="0.78" stop-color="#f0018f"/>
+      <stop offset="1" stop-color="#b60077"/>
+    </radialGradient>
+    
+  </defs>
+
+  <!-- the awareness ribbon looped around the coin, exactly as on the logo -->
+  <g id="ribbon-band">
+    <g transform="translate(172 136) rotate(-10) scale(0.66)">
+      <path id="ribbon-stroke"
+            d="M-22 62C-16 42 -8 24 0 8 50 -8 50 -56 0 -70 -50 -56 -50 -8 0 8 8 24 16 42 22 62"
+            fill="none" stroke="url(#ribbonGrad)" stroke-width="26"
+            stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#ribbon-stroke" stroke="rgba(255,255,255,0.32)" stroke-width="5"/>
+    </g>
+  </g>
+  <symbol id="i-ribbon" viewBox="0 0 24 24">
+    <path d="M9 22c1.5-3.5 3-6.5 3-9 6-2.5 6-9 0-10.5C6 4 6 10.5 12 13c0 2.5 1.5 5.5 3 9"/>
+  </symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20.6C6 16.6 3 13.2 3 9.9A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 9 2.5c0 3.3-3 6.7-9 10.7Z"/>
+  </symbol>
+  <symbol id="i-star" viewBox="0 0 24 24">
+    <path d="m12 2.6 2.9 6.5 7.1.7-5.3 4.7 1.5 6.9-6.2-3.6-6.2 3.6 1.5-6.9L2 9.8l7.1-.7Z"/>
+  </symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24">
+    <path d="M11 2 12.7 7.9 18.5 9.6 12.7 11.3 11 17.2 9.3 11.3 3.5 9.6 9.3 7.9Z"/>
+    <path d="M18.2 14.4 19 16.8 21.4 17.6 19 18.4 18.2 20.8 17.4 18.4 15 17.6 17.4 16.8Z"/>
+  </symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="18" height="18" rx="4"/>
+    <circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="9" y="9" width="11" height="11" rx="2.5"/>
+    <path d="M15 6V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h1"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 6.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6 18 18M18 6 6 18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+    <circle cx="8.5" cy="10" r="1.5"/>
+    <path d="m4 17.5 5-4.5 3.5 3L16 12.5l4 4"/>
+  </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24">
+    <path d="M4 4h4.2l4.3 5.8L17.6 4H20l-6.3 7.6L20.4 20H16l-4.5-6.1L6.2 20H4l6.7-8.1Z"/>
+  </symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M15 7l5 5-5 5M4 12h16"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5 19 12 8 18.5Z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.6"/>
+  </symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24">
+    <path d="M10 3v6.5L4.8 18A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M9 3h6M7.5 15.5h9"/>
+  </symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 20V4M4 20h16"/><path d="M8 16.5v-5M12 16.5v-9M16 16.5v-7M20 16.5v-3"/>
+  </symbol>
+</svg>
+
+<!-- ══════════════════════════════════════════════════════════ loader ── -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__inner">
+    <svg class="loader__ribbon" viewBox="0 0 100 140">
+      <path d="M30 128C36 110 44 92 50 76 76 62 76 20 50 10 24 20 24 62 50 76 56 92 64 110 70 128"/>
+    </svg>
+    <div class="loader__count" id="loaderCount">0%</div>
+    <div class="loader__label">Tying the ribbon</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════ fixed layers ── -->
+<div class="progress"><div class="progress__bar" id="progressBar"></div></div>
+<div class="grain"></div>
+<div class="glow-veil"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ═════════════════════════════════════════════════════════════ nav ── -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top" data-magnetic>
+    <span class="brand__mark"><img src="/assets/img/logo.jpg" alt="PINK COIN logo" width="38" height="38"></span>
+    PINKCOIN
+  </a>
+
+  <nav class="nav__links" id="navLinks">
+    <a class="nav__link" href="#why">Why pink</a>
+    <a class="nav__link" href="#fees">Where fees go</a>
+    <a class="nav__link" href="#tracker">Tracker</a>
+    <a class="nav__link" href="#bcrf">BCRF</a>
+    <a class="nav__link" href="#chart">Chart</a>
+    <a class="nav__link" href="#buy">How to buy</a>
+    <a class="nav__link" href="#generator">Generator</a>
+    <a class="nav__link" href="#arcade">Arcade</a>
+    <a class="btn btn--sm btn--onpink nav__cta" href="https://pump.fun/coin/AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump" target="_blank" rel="noopener" data-magnetic>Buy</a>
+  </nav>
+
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="drawer" id="drawer">
+  <a href="#why">Why pink</a>
+  <a href="#fees">Where fees go</a>
+  <a href="#tracker">Tracker</a>
+  <a href="#bcrf">BCRF</a>
+  <a href="#chart">Chart</a>
+  <a href="#buy">How to buy</a>
+  <a href="#generator">Generator</a>
+  <a href="#arcade">Arcade</a>
+</div>
+
+<main id="top">
+
+<!-- ════════════════════════════════════════════════════════════ hero ── -->
+<section class="hero">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="petals" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <div class="hero__grid">
+      <div class="reveal is-in">
+        <span class="hero__tag"><i class="dot"></i> Live on pump.fun · Solana</span>
+
+        <h1>
+          <span class="split-word"><i>The</i></span>
+          <span class="split-word"><i>trenches</i></span>
+          <span class="split-word"><i>picked</i></span>
+          <span class="split-word"><i>a</i></span>
+          <span class="split-word"><i class="glow">color.</i></span>
+        </h1>
+
+        <p class="lede">
+          <b>100% of creator fees</b> go to the Breast Cancer Research Foundation —
+          routed through pump.fun's charity feature with Donate.gg.
+          No team cut. No treasury. No marketing wallet.
+        </p>
+
+        <div class="hero__cta">
+          <a class="btn btn--onpink" href="https://pump.fun/coin/AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump" target="_blank" rel="noopener" data-magnetic>
+            Buy on pump.fun <svg class="ico"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="btn btn--outline-white" href="https://x.com/pinkcoinsolana" target="_blank" rel="noopener" data-magnetic>
+            <svg class="ico ico--fill"><use href="#i-x"/></svg> @pinkcoinsolana
+          </a>
+          <a class="btn btn--outline-white" href="#generator" data-magnetic>
+            <svg class="ico ico--fill"><use href="#i-sparkle"/></svg> Pinkify my PFP
+          </a>
+        </div>
+
+        <div class="ca">
+          <span class="ca__label">Contract</span>
+          <span class="ca__value" id="caValue">AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump</span>
+          <button class="ca__btn" data-copy="AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump">
+            <svg class="ico"><use href="#i-copy"/></svg> <span>Copy CA</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero__art">
+        <div class="coin-scene" id="coinScene">
+          <div class="coin-scene__glow"></div>
+          <div class="coin-scene__ring"></div>
+          <div class="coin-scene__ring coin-scene__ring--2"></div>
+          <div class="coin-scene__orbit"><i></i></div>
+
+          <div class="coin3d" id="coin3d">
+            <div class="coin3d__rim" id="coinRim"></div>
+
+            <div class="coin3d__face coin3d__face--front">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="100" fill="url(#faceGrad)"/>
+
+                <!-- the concentric milled grooves from the logo -->
+                <circle cx="100" cy="100" r="93" fill="none" stroke="rgba(122,0,74,.22)" stroke-width="5"/>
+                <circle cx="100" cy="100" r="91" fill="none" stroke="rgba(255,255,255,.72)" stroke-width="2.5"/>
+                <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+                <circle cx="100" cy="100" r="79" fill="none" stroke="rgba(122,0,74,.20)" stroke-width="4"/>
+                <circle cx="100" cy="100" r="77" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+
+                <!-- extruded side walls, then the lit top faces -->
+                <g transform="translate(5 6)" fill="url(#glyphSide)">
+                  <text x="84" y="136" text-anchor="middle" font-family="Outfit, sans-serif"
+                        font-size="128" font-weight="900">P</text>
+                  <g transform="translate(101 103) scale(2.0)">
+                    <path d="M12 20.6C6 16.6 3 13.2 3 9.9A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 9 2.5c0 3.3-3 6.7-9 10.7Z"/>
+                  </g>
+                </g>
+
+                <g fill="url(#glyphGrad)">
+                  <text x="84" y="136" text-anchor="middle" font-family="Outfit, sans-serif"
+                        font-size="128" font-weight="900">P</text>
+                  <g transform="translate(101 103) scale(2.0)">
+                    <path d="M12 20.6C6 16.6 3 13.2 3 9.9A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 9 2.5c0 3.3-3 6.7-9 10.7Z"/>
+                  </g>
+                </g>
+
+                <!-- specular sweep across the top left, like the render -->
+                <ellipse cx="66" cy="46" rx="56" ry="26" transform="rotate(-28 66 46)"
+                         fill="rgba(255,255,255,.22)"/>
+              </svg>
+              <div class="coin3d__shine"></div>
+            </div>
+
+            <div class="coin3d__face coin3d__face--back">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="100" fill="url(#faceGrad)"/>
+                <circle cx="100" cy="100" r="91" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>
+                <circle cx="100" cy="100" r="79" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2"/>
+                <g transform="translate(100 104) scale(1.12)">
+                  <path d="M-20 58C-14 40 -6 22 0 6 26 -8 26 -50 0 -60 -26 -50 -26 -8 0 6 6 22 14 40 20 58"
+                        fill="none" stroke="url(#glyphSide)" stroke-width="22"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        transform="translate(4 5)"/>
+                  <path d="M-20 58C-14 40 -6 22 0 6 26 -8 26 -50 0 -60 -26 -50 -26 -8 0 6 6 22 14 40 20 58"
+                        fill="none" stroke="url(#glyphGrad)" stroke-width="22"
+                        stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </svg>
+              <div class="coin3d__shine"></div>
+            </div>
+          </div>
+
+          <!-- the awareness ribbon, hung over the coin's lower right like the logo -->
+          <svg class="coin-scene__ribbon coin-scene__ribbon--front" viewBox="0 0 200 200" aria-hidden="true">
+            <use href="#ribbon-band"/>
+          </svg>
+
+          <span class="coin-scene__hint"><svg class="ico"><use href="#i-drag"/></svg> Drag to spin</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__stats reveal">
+      <div><b>100%</b><small>Fees to BCRF</small></div>
+      <div><b>0%</b><small>Team allocation</small></div>
+      <div><b data-count="260" data-suffix="+">0</b><small>BCRF investigators</small></div>
+      <div><b data-count="17">0</b><small>Countries funded</small></div>
+    </div>
+  </div>
+
+  <div class="scroll-hint"><i></i>Scroll</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ marquee 1 ── -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <span>ONE COLOR<svg class="ico ico--fill"><use href="#i-heart"/></svg></span>
+    <span>EVERY TRENCH<svg class="ico ico--fill"><use href="#i-sparkle"/></svg></span>
+    <span>100% TO RESEARCH<svg class="ico"><use href="#i-ribbon"/></svg></span>
+    <span>$PINK<svg class="ico ico--fill"><use href="#i-star"/></svg></span>
+    <span>NO TEAM CUT<svg class="ico ico--fill"><use href="#i-heart"/></svg></span>
+  </div>
+  <div class="marquee__track">
+    <span>ONE COLOR<svg class="ico ico--fill"><use href="#i-heart"/></svg></span>
+    <span>EVERY TRENCH<svg class="ico ico--fill"><use href="#i-sparkle"/></svg></span>
+    <span>100% TO RESEARCH<svg class="ico"><use href="#i-ribbon"/></svg></span>
+    <span>$PINK<svg class="ico ico--fill"><use href="#i-star"/></svg></span>
+    <span>NO TEAM CUT<svg class="ico ico--fill"><use href="#i-heart"/></svg></span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ why ── -->
+<section class="sec sec--cream" id="why">
+  <div class="wrap">
+    <div class="eyebrow reveal">01 — The idea</div>
+
+    <div class="why">
+      <div class="reveal">
+        <h2 class="why__big">
+          Every chart is red or green.<br>
+          <em>This one is pink.</em>
+        </h2>
+      </div>
+
+      <div class="cards">
+        <article class="card reveal" data-delay="1" data-tilt>
+          <span class="card__num">A</span>
+          <h3>Pink already means something</h3>
+          <p>We didn't invent it — we just brought the whole trench under it. One ticker, one color, one thing worth agreeing on.</p>
+        </article>
+
+        <article class="card reveal" data-delay="2" data-tilt>
+          <span class="card__num">B</span>
+          <h3>Same speed, different exit</h3>
+          <p>Memecoins move fast and leave nothing behind. PINK COIN moves just as fast, except the fees don't go to a team, a treasury, or a "marketing wallet." They go to breast cancer research.</p>
+        </article>
+
+        <article class="card reveal" data-delay="3" data-tilt>
+          <span class="card__num">C</span>
+          <h3>Awareness is the second half</h3>
+          <p>Trade it, meme it, ratio the timeline with it — the creator fees end up in the same place either way. Pink on a chart is a conversation starter with an audience that doesn't usually get one.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ fees ── -->
+<section class="sec sec--petal" id="fees">
+  <div class="wrap">
+    <div class="eyebrow reveal">02 — The pipe</div>
+    <h2 class="h-lg reveal">Where the money actually goes</h2>
+    <p class="lede reveal" data-delay="1" style="margin-top:16px">
+      Three steps, no middle wallet. Here's the whole path from a swap to a research grant.
+    </p>
+
+    <div class="pipe">
+      <article class="step reveal" data-delay="1">
+        <span class="step__n">01</span>
+        <h3>You trade</h3>
+        <p>Every buy and sell of $PINK on pump.fun generates creator fees on the bonding curve. Normal mechanics — nothing custom, nothing to trust.</p>
+      </article>
+
+      <article class="step reveal" data-delay="2">
+        <span class="step__n">02</span>
+        <h3>Fees accrue at 100%</h3>
+        <p>The full creator fee stays earmarked. No team cut, no dev allocation, no discretionary spend. The number you see accrue is the number that leaves.</p>
+      </article>
+
+      <article class="step reveal" data-delay="3">
+        <span class="step__n">03</span>
+        <h3>Donate.gg sends it to BCRF</h3>
+        <p>pump.fun's charity feature hands off to Donate.gg, which delivers to the Breast Cancer Research Foundation. Every transfer gets posted on @pinkcoinsolana so the receipts are public.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<svg class="divider divider--to-pink" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0,42 C240,102 480,-6 720,38 C960,82 1200,8 1440,48 L1440,100 L0,100 Z"/>
+</svg>
+
+<!-- ═══════════════════════════════════════════════════════ tracker ── -->
+<section class="sec sec--pink" id="tracker">
+  <div class="wrap">
+    <div class="eyebrow reveal">Live tracker</div>
+    <h2 class="h-lg reveal">Donated to BCRF so far</h2>
+
+    <div class="tracker">
+      <div class="tile reveal" data-delay="1"><b id="trackUsd">—</b><small>Donated to BCRF</small></div>
+      <div class="tile reveal" data-delay="2"><b id="trackSol">—</b><small>SOL donated</small></div>
+      <div class="tile reveal" data-delay="3"><b>100%</b><small>Routed to BCRF</small></div>
+    </div>
+
+    <div class="ca reveal" data-delay="3" style="margin-top:26px;max-width:none">
+      <span class="ca__label">Donation wallet</span>
+      <span class="ca__value">EkUJG4ZVToqc4xwLUhnCBN8hzvet8NmhbDwna7d3PZk1</span>
+      <button class="ca__btn" data-copy="EkUJG4ZVToqc4xwLUhnCBN8hzvet8NmhbDwna7d3PZk1">
+        <svg class="ico"><use href="#i-copy"/></svg> <span>Copy</span>
+      </button>
+      <a class="ca__btn" href="https://solscan.io/account/EkUJG4ZVToqc4xwLUhnCBN8hzvet8NmhbDwna7d3PZk1" target="_blank" rel="noopener">
+        Verify on Solscan <svg class="ico"><use href="#i-external"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ marquee 2 ── -->
+<div class="marquee marquee--pink marquee--rev" aria-hidden="true">
+  <div class="marquee__track">
+    <span>BCRF<svg class="ico"><use href="#i-ribbon"/></svg></span>
+    <span>260+ INVESTIGATORS<svg class="ico"><use href="#i-flask"/></svg></span>
+    <span>17 COUNTRIES<svg class="ico ico--fill"><use href="#i-star"/></svg></span>
+    <span>$74.75M AWARDED<svg class="ico ico--fill"><use href="#i-heart"/></svg></span>
+  </div>
+  <div class="marquee__track">
+    <span>BCRF<svg class="ico"><use href="#i-ribbon"/></svg></span>
+    <span>260+ INVESTIGATORS<svg class="ico"><use href="#i-flask"/></svg></span>
+    <span>17 COUNTRIES<svg class="ico ico--fill"><use href="#i-star"/></svg></span>
+    <span>$74.75M AWARDED<svg class="ico ico--fill"><use href="#i-heart"/></svg></span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ bcrf ── -->
+<section class="sec sec--cream" id="bcrf">
+  <div class="wrap">
+    <div class="eyebrow reveal">03 — The recipient</div>
+    <h2 class="h-lg reveal">Breast Cancer<br>Research Foundation</h2>
+    <p class="lede reveal" data-delay="1" style="margin-top:18px">
+      BCRF's mission is to prevent and cure breast cancer by funding the most promising research being
+      done anywhere. It is the largest private funder of breast cancer research — including metastatic
+      breast cancer research — in the world.
+    </p>
+
+    <div class="bcrf-stats">
+      <div class="reveal" data-delay="1"><b data-count="260" data-suffix="+">0</b><small>Investigators funded</small></div>
+      <div class="reveal" data-delay="2"><b data-count="17">0</b><small>Countries</small></div>
+      <div class="reveal" data-delay="3"><b data-count="74.75" data-prefix="$" data-suffix="M" data-decimals="2">0</b><small>Awarded this year</small></div>
+      <div class="reveal" data-delay="4">
+        <b><span class="stars">
+          <svg class="ico ico--fill"><use href="#i-star"/></svg>
+          <svg class="ico ico--fill"><use href="#i-star"/></svg>
+          <svg class="ico ico--fill"><use href="#i-star"/></svg>
+          <svg class="ico ico--fill"><use href="#i-star"/></svg>
+        </span></b>
+        <small>Charity Navigator rating</small>
+      </div>
+    </div>
+
+    <div class="reveal" data-delay="2" style="margin-top:32px">
+      <a class="btn" href="https://www.bcrf.org/" target="_blank" rel="noopener" data-magnetic>
+        Read BCRF's work <svg class="ico"><use href="#i-external"/></svg>
+      </a>
+    </div>
+
+    <p class="fineprint reveal">
+      BCRF is a 501(c)(3) organization, EIN 13-3727250, based in New York.
+      PINK COIN is an independent community project. It is not affiliated with, endorsed by, or
+      partnered with BCRF, and BCRF has no involvement in the token.
+    </p>
+  </div>
+</section>
+
+<svg class="divider divider--to-pink" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0,50 C260,0 520,90 780,44 C1020,2 1220,70 1440,36 L1440,100 L0,100 Z"/>
+</svg>
+
+<!-- ═════════════════════════════════════════════════════════ chart ── -->
+<section class="sec sec--pink" id="chart">
+  <div class="wrap">
+    <div class="eyebrow reveal">04 — The market</div>
+    <h2 class="h-lg reveal">Live chart</h2>
+    <p class="lede reveal" data-delay="1" style="margin-top:16px">
+      Straight from Dexscreener, updating in real time. Every candle on it is feeding the fee pool.
+    </p>
+
+    <div class="chart-frame reveal" data-delay="2">
+      <iframe id="dexFrame"
+              src="https://dexscreener.com/solana/AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump?embed=1&theme=dark&trades=0&info=0"
+              title="PINK COIN live chart on Dexscreener"
+              loading="lazy"
+              referrerpolicy="no-referrer"></iframe>
+
+      <div class="chart-fallback" id="chartFallback" hidden>
+        <svg class="ico" style="width:56px;height:56px"><use href="#i-chart"/></svg>
+        <h3 class="h-md">Chart can't frame here</h3>
+        <p class="lede" style="font-size:15px">
+          This happens when the page is opened as a local file, or when an ad blocker blocks the embed.
+          It works on the live domain.
+        </p>
+        <a class="btn btn--onpink" href="https://dexscreener.com/solana/AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump" target="_blank" rel="noopener">
+          Open live chart <svg class="ico"><use href="#i-external"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <p class="mono reveal" style="opacity:.75;margin-top:14px">
+      Embeds need the page served over http(s). Opening this file directly from your desktop will show the fallback — that's expected.
+    </p>
+  </div>
+</section>
+
+<svg class="divider divider--to-cream" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0,44 C240,96 480,4 720,44 C960,84 1200,10 1440,52 L1440,100 L0,100 Z"/>
+</svg>
+
+<!-- ═══════════════════════════════════════════════════════════ buy ── -->
+<section class="sec sec--cream" id="buy">
+  <div class="wrap">
+    <div class="eyebrow reveal">05 — Get some</div>
+    <h2 class="h-lg reveal">How to buy</h2>
+    <p class="lede reveal" data-delay="1" style="margin-top:16px">
+      Four minutes if it's your first time. Forty seconds if it isn't.
+    </p>
+
+    <div class="buy">
+      <article class="buy__step reveal" data-delay="1">
+        <h3>Get a Solana wallet</h3>
+        <p>Phantom or Solflare. Browser extension or phone app — either works.</p>
+      </article>
+      <article class="buy__step reveal" data-delay="2">
+        <h3>Fund it with SOL</h3>
+        <p>Buy SOL on an exchange and send it to your wallet address, or use the wallet's built-in on-ramp.</p>
+      </article>
+      <article class="buy__step reveal" data-delay="3">
+        <h3>Open the pump.fun page</h3>
+        <p>Check the contract address character for character before you connect. Fakes are everywhere.</p>
+      </article>
+      <article class="buy__step reveal" data-delay="4">
+        <h3>Swap and hold</h3>
+        <p>Enter an amount, confirm, done. Every trade after that keeps feeding the fee pool.</p>
+      </article>
+    </div>
+
+    <div class="reveal" data-delay="2" style="margin-top:34px;display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn" href="https://pump.fun/coin/AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump" target="_blank" rel="noopener" data-magnetic>
+        Open pump.fun <svg class="ico"><use href="#i-external"/></svg>
+      </a>
+      <button class="btn btn--ghost" data-copy="AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump" data-magnetic>
+        <svg class="ico"><use href="#i-copy"/></svg> <span>Copy contract address</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<svg class="divider divider--to-pink" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0,36 C220,86 460,6 700,40 C940,74 1180,96 1440,40 L1440,100 L0,100 Z"/>
+</svg>
+
+<!-- ═════════════════════════════════════════════════════ generator ── -->
+<section class="sec sec--pink gen" id="generator">
+  <div class="gen__halo" aria-hidden="true"></div>
+  <div class="gen__halo gen__halo--2" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="gen__head">
+      <div>
+        <div class="eyebrow reveal">06 — The pinkifier</div>
+        <h2 class="h-lg reveal">Make your PFP pink</h2>
+      </div>
+      <span class="gen__badge reveal" id="genBadge"><i class="dot"></i> <span id="genBadgeText">checking engine…</span></span>
+    </div>
+
+    <p class="lede reveal" data-delay="1" style="margin-top:16px">
+      Drop a profile picture in and hit one button. It comes back in PINK COIN colours — same face,
+      same pose. No settings, no prompt, nothing to configure. Your image goes straight to the
+      renderer and the result stays in your browser.
+    </p>
+
+    <div class="gen__grid">
+      <!-- ── input panel ── -->
+      <div class="panel reveal" data-delay="1">
+        <div class="panel__title"><span>1</span> Drop your picture</div>
+
+        <div class="drop" id="drop">
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Upload a picture">
+          <img class="preview" id="preview" alt="" hidden>
+          <button class="drop__clear" id="dropClear" type="button" aria-label="Remove picture">
+            <svg class="ico"><use href="#i-close"/></svg>
+          </button>
+          <div class="drop__inner">
+            <div class="drop__icon"><svg class="ico"><use href="#i-image"/></svg></div>
+            <div class="drop__title">Drop a picture here</div>
+            <div class="drop__sub">
+              click to browse · or paste with Ctrl/Cmd + V<br>
+              PNG · JPG · WEBP · square works best
+            </div>
+          </div>
+        </div>
+
+        <div class="gen__actions">
+          <button class="btn btn--big btn--block" id="goBtn" data-magnetic disabled>
+            <svg class="ico ico--fill"><use href="#i-sparkle"/></svg> <span>Pinkify</span>
+          </button>
+        </div>
+
+        <div class="gen__error" id="genError"></div>
+      </div>
+
+      <!-- ── output panel ── -->
+      <div class="panel reveal" data-delay="2">
+        <div class="panel__title"><span>2</span> Your pink PFP</div>
+
+        <div class="stage" id="stage">
+          <div class="stage__empty" id="stageEmpty">
+            <svg class="ico"><use href="#i-ribbon"/></svg>
+            NOTHING PINK YET<br>
+            UPLOAD SOMETHING AND HIT PINKIFY
+          </div>
+
+          <div class="compare" id="compare">
+            <img id="beforeImg" alt="Original picture">
+            <img id="afterImg" class="compare__after" alt="Pinkified picture">
+            <span class="compare__tag compare__tag--a">Before</span>
+            <span class="compare__tag compare__tag--b">After</span>
+            <div class="compare__handle" id="compareHandle" role="slider" tabindex="0"
+                 aria-label="Compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <i><svg class="ico"><use href="#i-drag"/></svg></i>
+            </div>
+          </div>
+
+          <div class="working" id="working">
+            <div class="spinner"></div>
+            <div class="working__msg" id="workingMsg">warming the pink…</div>
+            <div class="working__bar"><i></i></div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn" id="downloadBtn" disabled data-magnetic>
+            <svg class="ico"><use href="#i-download"/></svg> Download PNG
+          </button>
+          <a class="btn btn--ghost" id="tweetBtn" target="_blank" rel="noopener" data-magnetic>
+            <svg class="ico ico--fill"><use href="#i-x"/></svg> Post on X
+          </a>
+        </div>
+
+        <div class="gallery" id="gallery"></div>
+
+        <p class="gen__note">
+          When the AI engine is live the picture is routed through fal.ai's image-edit model from the
+          server, so the API key never touches your browser. If it isn't available the same recolour
+          runs instantly on your own machine with canvas — no network, no key, no queue.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<svg class="divider divider--to-petal" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0,52 C260,2 500,92 760,46 C1000,4 1220,74 1440,34 L1440,100 L0,100 Z"/>
+</svg>
+
+<!-- ════════════════════════════════════════════════════════ arcade ── -->
+<section class="sec sec--petal" id="arcade">
+  <div class="wrap">
+    <div class="eyebrow reveal">07 — The arcade</div>
+    <h2 class="h-lg reveal">Three ways to waste time</h2>
+    <p class="lede reveal" data-delay="1" style="margin-top:16px">
+      Built from scratch, no engine, no ads. Your high scores stay on your device.
+    </p>
+
+    <div class="arcade__tabs" id="arcadeTabs">
+      <button class="tab is-active" data-game="catcher"><svg class="ico"><use href="#i-coin"/></svg> Coin Catcher</button>
+      <button class="tab" data-game="jump"><svg class="ico"><use href="#i-ribbon"/></svg> Ribbon Jump</button>
+      <button class="tab" data-game="match"><svg class="ico ico--fill"><use href="#i-heart"/></svg> Pink Match</button>
+    </div>
+
+    <div class="arcade__stage reveal" data-delay="1">
+      <div class="arcade__hud">
+        <span>Score <b id="gScore">0</b></span>
+        <span id="gLivesWrap">Lives <b id="gLives">3</b></span>
+        <span class="spacer"></span>
+        <span>Best <b id="gBest">0</b></span>
+      </div>
+
+      <div class="arcade__canvas-wrap">
+        <canvas id="game"></canvas>
+        <div class="arcade__overlay" id="gOverlay">
+          <h3 class="h-md" id="gTitle">Coin Catcher</h3>
+          <p class="lede" style="font-size:15px" id="gDesc">Catch the coins. Drop three and it's over.</p>
+          <button class="btn" id="gStart" data-magnetic>
+            <svg class="ico ico--fill"><use href="#i-play"/></svg> <span>Play</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="arcade__hint" id="gHint">Move with the arrow keys, or drag anywhere on the board.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ cta band ── -->
+<section class="cta-band">
+  <div class="wrap">
+    <h2 class="reveal">Wear it.</h2>
+    <div class="cta-band__btns reveal" data-delay="1">
+      <a class="btn btn--onpink" href="https://pump.fun/coin/AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump" target="_blank" rel="noopener" data-magnetic>
+        Buy on pump.fun <svg class="ico"><use href="#i-external"/></svg>
+      </a>
+      <a class="btn btn--outline-white" href="https://x.com/pinkcoinsolana" target="_blank" rel="noopener" data-magnetic>
+        <svg class="ico ico--fill"><use href="#i-x"/></svg> @pinkcoinsolana
+      </a>
+      <a class="btn btn--outline-white" href="#generator" data-magnetic>
+        <svg class="ico ico--fill"><use href="#i-sparkle"/></svg> Pinkify my PFP
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════ footer ── -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <a class="brand" href="#top">
+        <span class="brand__mark"><img src="/assets/img/logo.jpg" alt="" width="38" height="38"></span> PINKCOIN
+      </a>
+      <nav class="footer__links">
+        <a href="https://x.com/pinkcoinsolana" target="_blank" rel="noopener">X</a>
+        <a href="https://pump.fun/coin/AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump" target="_blank" rel="noopener">pump.fun</a>
+        <a href="https://www.bcrf.org/" target="_blank" rel="noopener">bcrf.org</a>
+        <a href="#tracker">Tracker</a>
+        <a href="#chart">Chart</a>
+        <a href="#generator">Generator</a>
+        <a href="#arcade">Arcade</a>
+      </nav>
+    </div>
+
+    <div class="footer__ca">CA AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump</div>
+
+    <p class="footer__disclaimer">
+      PINK COIN is a memecoin with no intrinsic value and no expectation of financial return.
+      Nothing here is financial advice. Crypto is volatile and you can lose everything you put in.
+      Not affiliated with or endorsed by the Breast Cancer Research Foundation, pump.fun, or Donate.gg.
+      Always verify the contract address before trading.
+    </p>
+  </div>
+</footer>
+
+<script src="/assets/js/fx.js" defer></script>
+<script src="/assets/js/coin.js" defer></script>
+<script src="/assets/js/app.js" defer></script>
+<script src="/assets/js/generator.js" defer></script>
+<script src="/assets/js/arcade.js" defer></script>
+</body>
+</html>
