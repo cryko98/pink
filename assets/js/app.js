@@ -59,10 +59,17 @@
   /* ============================================================ cursor == */
 
   function initCursor() {
-    if (REDUCED || window.matchMedia('(pointer: coarse)').matches) return;
-    const ring = $('#cursor');
-    const dot = $('#cursorDot');
-    if (!ring || !dot) return;
+    const ribbon = $('#cursor');
+    if (!ribbon) return;
+
+    /* the ribbon stands in for the arrow, so it cannot lag far behind it —
+       but a touch of easing keeps it from feeling mechanical */
+    if (REDUCED || window.matchMedia('(pointer: coarse)').matches) {
+      ribbon.remove();
+      return;
+    }
+
+    document.body.classList.add('has-ribbon-cursor');
 
     let x = window.innerWidth / 2;
     let y = window.innerHeight / 2;
@@ -72,29 +79,26 @@
     document.addEventListener('pointermove', (e) => {
       x = e.clientX;
       y = e.clientY;
-      dot.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-      ring.classList.remove('is-hidden');
-      dot.classList.remove('is-hidden');
+      ribbon.classList.remove('is-hidden');
     });
 
-    document.addEventListener('pointerleave', () => {
-      ring.classList.add('is-hidden');
-      dot.classList.add('is-hidden');
-    });
+    document.addEventListener('pointerleave', () => ribbon.classList.add('is-hidden'));
+    document.addEventListener('pointerdown', () => ribbon.classList.add('is-down'));
+    document.addEventListener('pointerup', () => ribbon.classList.remove('is-down'));
 
     (function loop() {
-      rx += (x - rx) * 0.16;
-      ry += (y - ry) * 0.16;
-      ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
+      rx += (x - rx) * 0.42;
+      ry += (y - ry) * 0.42;
+      ribbon.style.transform = 'translate(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px)';
       requestAnimationFrame(loop);
     })();
 
-    const hot = 'a, button, .card, .style, .tab, input, textarea, select, [data-magnetic], .drop, .compare__handle';
+    const hot = 'a, button, .tab, input, textarea, select, label, [data-magnetic], .drop, .compare__handle, .coin-scene';
     document.addEventListener('pointerover', (e) => {
-      if (e.target.closest && e.target.closest(hot)) ring.classList.add('is-hot');
+      if (e.target.closest && e.target.closest(hot)) ribbon.classList.add('is-hot');
     });
     document.addEventListener('pointerout', (e) => {
-      if (e.target.closest && e.target.closest(hot)) ring.classList.remove('is-hot');
+      if (e.target.closest && e.target.closest(hot)) ribbon.classList.remove('is-hot');
     });
   }
 

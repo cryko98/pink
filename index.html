@@ -114,8 +114,15 @@
 <div class="progress"><div class="progress__bar" id="progressBar"></div></div>
 <div class="grain"></div>
 <div class="glow-veil"></div>
-<div class="cursor" id="cursor"></div>
-<div class="cursor-dot" id="cursorDot"></div>
+<!-- the pointer itself: an awareness ribbon. The white stroke sits under the
+     pink one as a halo, so it stays visible on the pink bands and the cream
+     sections alike. The loop's apex is the hotspot. -->
+<div class="cursor" id="cursor" aria-hidden="true">
+  <svg viewBox="0 0 100 140">
+    <path class="cursor__halo" d="M30 128C36 110 44 92 50 76 76 62 76 20 50 10 24 20 24 62 50 76 56 92 64 110 70 128"/>
+    <path class="cursor__ink" d="M30 128C36 110 44 92 50 76 76 62 76 20 50 10 24 20 24 62 50 76 56 92 64 110 70 128"/>
+  </svg>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ═════════════════════════════════════════════════════════════ nav ── -->
