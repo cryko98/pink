@@ -369,11 +369,21 @@
 
   function initSplitHeadline() {
     const h1 = $('.hero h1');
-    if (!h1 || REDUCED) return;
+    if (!h1) return;
+
+    if (REDUCED) {
+      h1.classList.add('is-revealed');
+      return;
+    }
+
     const words = $$('.split-word > i', h1);
     words.forEach((w, i) => {
       w.style.transitionDelay = 0.35 + i * 0.075 + 's';
     });
+
+    /* drop the clip once the last word has finished travelling */
+    const last = 350 + (words.length - 1) * 75 + 850;
+    setTimeout(() => h1.classList.add('is-revealed'), last + 100);
   }
 
   /* ============================================================= chart == */

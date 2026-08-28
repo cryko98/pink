@@ -581,7 +581,19 @@ section { position: relative; }
 .reveal[data-delay='4'] { transition-delay: 0.36s; }
 .reveal[data-delay='5'] { transition-delay: 0.45s; }
 
-.split-word { display: inline-block; overflow: hidden; vertical-align: bottom; }
+/* The box has to clip vertically for the words to slide up out of it, but a
+   tight clip shaves the side bearing off glyphs like S at these weights — so
+   it is padded sideways and pulled back by the same amount. */
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
+}
+
+/* once the words have landed there is nothing left to clip */
+.is-revealed .split-word { overflow: visible; }
 
 .split-word > i {
   display: inline-block;

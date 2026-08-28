@@ -27,8 +27,19 @@ const TOKEN = 'AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump';
 const DEFAULT_RPC = 'https://solana-rpc.publicnode.com';
 const LAMPORTS = 1e9;
 
-/* the SOL total routed to BCRF so far — override in the environment as it grows */
-const DONATED_SOL = Number(process.env.DONATED_SOL) > 0 ? Number(process.env.DONATED_SOL) : 754;
+/* A floor for the donated figure, in SOL. Set it to whatever pump.fun reports
+   today; the on-chain reading below takes over by itself the moment the wallet
+   has received more than this. Leave it unset for a purely on-chain number. */
+const DONATED_FLOOR = Number(process.env.DONATED_SOL) > 0 ? Number(process.env.DONATED_SOL) : 0;
+
+/* SOL donated before this wallet existed, or routed outside it. Added to the
+   on-chain reading rather than replacing it. */
+const DONATED_OFFSET = Number(process.env.DONATED_SOL_OFFSET) > 0 ? Number(process.env.DONATED_SOL_OFFSET) : 0;
+
+/* how much history the walk is willing to read before giving up on precision */
+const MAX_SIGNATURES = 3000;
+const SCAN_CONCURRENCY = 8;
+const SCAN_BUDGET_MS = 20000;
 
 function json(res, status, body, cacheSeconds) {
   res.statusCode = status;
@@ -50,6 +61,83 @@ async function rpcCall(method, params) {
   const out = await res.json();
   if (out && out.error) throw new Error(out.error.message || 'rpc error');
   return out ? out.result : null;
+}
+
+/* --------------------------------------------------------- wallet history */
+
+async function allSignatures() {
+  const out = [];
+  let before = null;
+
+  while (out.length < MAX_SIGNATURES) {
+    const options = { limit: 1000 };
+    if (before) options.before = before;
+
+    const page = await rpcCall('getSignaturesForAddress', [WALLET, options]);
+    if (!Array.isArray(page) || !page.length) break;
+
+    out.push(...page);
+    if (page.length < 1000) break;
+    before = page[page.length - 1].signature;
+  }
+
+  return out;
+}
+
+/* Walk the wallet's whole history and total what came in and what went back
+   out. Balance deltas rather than parsed transfer instructions, so it counts
+   every route in — plain transfers, program CPIs, all of it. The fee is added
+   back when the wallet paid it, so network costs are not read as donations. */
+async function walletFlows(signatures, startedAt) {
+  const queue = signatures.filter((s) => !s.err).map((s) => s.signature);
+  const total = queue.length;
+
+  let received = 0;
+  let sent = 0;
+  let scanned = 0;
+  let complete = true;
+
+  async function worker() {
+    while (queue.length) {
+      if (Date.now() - startedAt > SCAN_BUDGET_MS) { complete = false; return; }
+
+      const signature = queue.shift();
+      let tx;
+      try {
+        tx = await rpcCall('getTransaction', [
+          signature,
+          { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 },
+        ]);
+      } catch {
+        complete = false;
+        continue;
+      }
+
+      /* a transaction the endpoint cannot serve would understate the total */
+      if (!tx || !tx.meta || !tx.transaction) { complete = false; continue; }
+
+      const keys = tx.transaction.message.accountKeys.map((k) => (typeof k === 'string' ? k : k.pubkey));
+      const index = keys.indexOf(WALLET);
+      if (index < 0) { scanned++; continue; }
+
+      let delta = tx.meta.postBalances[index] - tx.meta.preBalances[index];
+      if (index === 0) delta += tx.meta.fee;
+      if (delta > 0) received += delta;
+      else sent += -delta;
+      scanned++;
+    }
+  }
+
+  await Promise.all(Array.from({ length: SCAN_CONCURRENCY }, worker));
+
+  return {
+    complete: complete && scanned === total,
+    received: received / LAMPORTS,
+    sent: sent / LAMPORTS,
+    transactions: total,
+    scanned,
+    capped: signatures.length >= MAX_SIGNATURES,
+  };
 }
 
 /* ---------------------------------------------------------------- market */
@@ -129,9 +217,11 @@ export default async function handler(req, res) {
     return json(res, 405, { error: 'Method not allowed.' });
   }
 
+  const startedAt = Date.now();
+
   const [balance, signatures, quote, pump] = await Promise.all([
     rpcCall('getBalance', [WALLET]).catch(() => null),
-    rpcCall('getSignaturesForAddress', [WALLET, { limit: 1000 }]).catch(() => null),
+    allSignatures().catch(() => null),
     market().catch(() => null),
     pumpDonated().catch(() => null),
   ]);
@@ -139,11 +229,33 @@ export default async function handler(req, res) {
   let solPrice = quote && quote.solPrice ? quote.solPrice : null;
   if (!solPrice) solPrice = await solPriceFallback().catch(() => null);
 
+  const flows = Array.isArray(signatures)
+    ? await walletFlows(signatures, startedAt).catch(() => null)
+    : null;
+
+  /* Three sources, in order of authority:
+       1. a donated figure published by pump.fun, if it ever appears
+       2. what the wallet has actually received, read off the chain, plus any
+          offset for donations routed outside it
+       3. the configured floor, which keeps the number honest until the
+          on-chain reading overtakes it                                     */
   const reported = pump && pump.sol ? pump.sol : null;
-  const sol = reported || DONATED_SOL;
+  const onChain = flows && flows.complete ? DONATED_OFFSET + flows.received : null;
+
+  let sol;
+  let source;
+  if (reported) {
+    sol = reported;
+    source = 'pump.fun';
+  } else if (onChain != null && onChain >= DONATED_FLOOR) {
+    sol = onChain;
+    source = 'on-chain';
+  } else {
+    sol = DONATED_FLOOR;
+    source = 'configured';
+  }
 
   const lamports = balance && balance.value != null ? balance.value : null;
-  const settled = Array.isArray(signatures) ? signatures.filter((s) => !s.err) : [];
 
   return json(
     res,
@@ -152,16 +264,23 @@ export default async function handler(req, res) {
       donated: {
         sol,
         usd: solPrice ? sol * solPrice : null,
-        /* 'pump.fun' once the API starts publishing it, 'configured' until then */
-        source: reported ? 'pump.fun' : 'configured',
+        source,
+        floor: DONATED_FLOOR || null,
+        offset: DONATED_OFFSET || null,
+        onChain,
         isCharity: pump ? pump.isCharity !== false : null,
       },
       wallet: {
         address: WALLET,
         sol: lamports != null ? lamports / LAMPORTS : null,
         usd: lamports != null && solPrice ? (lamports / LAMPORTS) * solPrice : null,
-        transactions: settled.length,
-        transactionsCapped: settled.length >= 1000,
+        received: flows ? flows.received : null,
+        sent: flows ? flows.sent : null,
+        transactions: flows ? flows.transactions : null,
+        /* false when the walk could not read every transaction, in which case
+           the on-chain figure is not trusted for the headline */
+        complete: flows ? flows.complete : null,
+        historyCapped: flows ? flows.capped : null,
       },
       market: quote,
       solPrice,

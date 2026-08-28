@@ -108,14 +108,37 @@ assets/img/logo.jpg     the opaque version, used for OG and Twitter cards
 
 ## Notes
 
-* The tracker's SOL total comes from `DONATED_SOL` (default 754). pump.fun's
-  coin API exposes `is_charity` but no donated figure, so there is nothing to
-  read it from yet — [`api/tracker.js`](api/tracker.js) checks for one on every
-  call and will use it the moment it appears. The USD figure beside it is live
-  either way: it is that SOL total at the current SOL price, re-read every
-  minute, so the tracker moves with the market exactly like the reference site.
 * `prefers-reduced-motion` is honoured throughout: the plasma, petals, confetti,
   coin sway and every reveal stand still.
+
+---
+
+## The live tracker
+
+[`api/tracker.js`](api/tracker.js) walks the donation wallet's entire history on
+every call — paginated signatures, then each transaction, totalling the wallet's
+balance deltas — so **SOL arriving in the wallet raises the figure on its own**,
+with no redeploy. The dollar amount is that total at the current SOL price, and
+the page re-reads it every minute (pausing while the tab is hidden).
+
+The one wrinkle: the 754 SOL pump.fun reports as donated did not move through
+this wallet. On chain it has received about 7.8 SOL. Three ways to square that,
+all in [`.env.example`](.env.example):
+
+| Setting | Shows today | Then |
+| --- | --- | --- |
+| nothing | ~7.8 SOL | rises with every deposit |
+| `DONATED_SOL_OFFSET=746.23` | 754 SOL | rises with every deposit |
+| `DONATED_SOL=754` | 754 SOL | pinned until the wallet passes 754, then on-chain |
+
+The offset is the recommended one: correct number now, automatic from then on.
+If pump.fun ever publishes a donated figure in its coin API — today it exposes
+`is_charity` and nothing else — the handler picks it up and both settings stop
+mattering.
+
+The response also carries the wallet's balance, total received and total sent,
+and live $PINK price, market cap, 24h volume and liquidity from Dexscreener.
+It is cached for a minute at the edge.
 
 ---
 
