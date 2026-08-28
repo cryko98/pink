@@ -825,21 +825,6 @@ section { position: relative; }
 
 .coin3d__face svg { width: 100%; height: 100%; }
 
-/* the ribbon looped around the coin: one copy behind it, one clipped in front */
-.coin-scene__ribbon {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.coin-scene__ribbon--back { filter: brightness(0.9); }
-
-.coin-scene__ribbon--front {
-  filter: drop-shadow(-6px 10px 14px rgba(122, 0, 74, 0.45));
-}
 
 /* rim: a stack of thin slats, generated in JS, forming the cylinder wall */
 .coin3d__rim { position: absolute; inset: 0; transform-style: preserve-3d; }

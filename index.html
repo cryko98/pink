@@ -45,11 +45,6 @@
       <stop offset="0" stop-color="#e5449f"/>
       <stop offset="1" stop-color="#a1006a"/>
     </linearGradient>
-    <linearGradient id="ribbonGrad" x1="0" y1="0" x2="0.7" y2="1">
-      <stop offset="0" stop-color="#ffb8e4"/>
-      <stop offset="0.45" stop-color="#ff6ec7"/>
-      <stop offset="1" stop-color="#d6008a"/>
-    </linearGradient>
     <radialGradient id="faceGrad" cx="0.34" cy="0.26" r="0.85">
       <stop offset="0" stop-color="#ff8ed3"/>
       <stop offset="0.42" stop-color="#ff3aab"/>
@@ -58,17 +53,6 @@
     </radialGradient>
     
   </defs>
-
-  <!-- the awareness ribbon looped around the coin, exactly as on the logo -->
-  <g id="ribbon-band">
-    <g transform="translate(172 136) rotate(-10) scale(0.66)">
-      <path id="ribbon-stroke"
-            d="M-22 62C-16 42 -8 24 0 8 50 -8 50 -56 0 -70 -50 -56 -50 -8 0 8 8 24 16 42 22 62"
-            fill="none" stroke="url(#ribbonGrad)" stroke-width="26"
-            stroke-linecap="round" stroke-linejoin="round"/>
-      <use href="#ribbon-stroke" stroke="rgba(255,255,255,0.32)" stroke-width="5"/>
-    </g>
-  </g>
   <symbol id="i-ribbon" viewBox="0 0 24 24">
     <path d="M9 22c1.5-3.5 3-6.5 3-9 6-2.5 6-9 0-10.5C6 4 6 10.5 12 13c0 2.5 1.5 5.5 3 9"/>
   </symbol>
@@ -280,11 +264,6 @@
               <div class="coin3d__shine"></div>
             </div>
           </div>
-
-          <!-- the awareness ribbon, hung over the coin's lower right like the logo -->
-          <svg class="coin-scene__ribbon coin-scene__ribbon--front" viewBox="0 0 200 200" aria-hidden="true">
-            <use href="#ribbon-band"/>
-          </svg>
 
           <span class="coin-scene__hint"><svg class="ico"><use href="#i-drag"/></svg> Drag to spin</span>
         </div>
@@ -620,7 +599,7 @@
           </div>
 
           <div class="compare" id="compare">
-            <img id="beforeImg" alt="Original picture">
+            <img id="beforeImg" class="compare__before" alt="Original picture, in black and white">
             <img id="afterImg" class="compare__after" alt="Pinkified picture">
             <span class="compare__tag compare__tag--a">Before</span>
             <span class="compare__tag compare__tag--b">After</span>
