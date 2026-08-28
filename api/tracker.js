@@ -27,14 +27,25 @@ const TOKEN = 'AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump';
 const DEFAULT_RPC = 'https://solana-rpc.publicnode.com';
 const LAMPORTS = 1e9;
 
-/* A floor for the donated figure, in SOL. Set it to whatever pump.fun reports
-   today; the on-chain reading below takes over by itself the moment the wallet
-   has received more than this. Leave it unset for a purely on-chain number. */
-const DONATED_FLOOR = Number(process.env.DONATED_SOL) > 0 ? Number(process.env.DONATED_SOL) : 0;
+/* An empty env var reads as 0 through Number(), which would silently wipe out
+   a default, so blanks are treated as "not set". */
+function envNumber(name, fallback) {
+  const raw = process.env[name];
+  if (raw == null || String(raw).trim() === '') return fallback;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : fallback;
+}
 
-/* SOL donated before this wallet existed, or routed outside it. Added to the
-   on-chain reading rather than replacing it. */
-const DONATED_OFFSET = Number(process.env.DONATED_SOL_OFFSET) > 0 ? Number(process.env.DONATED_SOL_OFFSET) : 0;
+/* SOL donated before this wallet started receiving, or routed to BCRF outside
+   it. pump.fun reports 754 SOL donated in total, while this address has only
+   ever received about 7.77 of that — the remainder is carried here so the page
+   shows the published total while still rising on its own with every new
+   deposit. Override with DONATED_SOL_OFFSET. */
+const DONATED_OFFSET = envNumber('DONATED_SOL_OFFSET', 746.226118);
+
+/* A hard floor, if you would rather pin the number than let it track the
+   chain. The on-chain reading overtakes it by itself once it is larger. */
+const DONATED_FLOOR = envNumber('DONATED_SOL', 0);
 
 /* how much history the walk is willing to read before giving up on precision */
 const MAX_SIGNATURES = 3000;

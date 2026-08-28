@@ -1252,9 +1252,9 @@ section { position: relative; }
 }
 
 .tracker-sub {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px 14px;
   margin: 16px 0 0;
   font-family: var(--mono);
   font-size: 12px;
@@ -1263,6 +1263,18 @@ section { position: relative; }
   opacity: 0.9;
   flex-wrap: wrap;
   justify-content: center;
+}
+
+/* the parts are flex children of the line itself, so a narrow screen wraps
+   between them instead of orphaning the dot on a row of its own */
+#trackerMeta { display: contents; }
+
+.tracker-sub__item { white-space: nowrap; }
+
+.tracker-sub__item + .tracker-sub__item::before {
+  content: '·';
+  margin-right: 14px;
+  opacity: 0.55;
 }
 
 .live-dot {
@@ -1648,6 +1660,46 @@ section { position: relative; }
 }
 
 .toast.is-up { transform: translate(-50%, 0); }
+
+/* ---------------------------------------------------------- small screens */
+
+@media (max-width: 640px) {
+  /* the coin is the tallest thing in the hero; trim it so the buttons and the
+     contract chip are not pushed a whole screen below the fold */
+  .hero { padding: 96px 0 72px; }
+  .coin-scene { width: min(272px, 64vw); }
+  .coin-scene__hint { bottom: -28px; font-size: 9px; letter-spacing: 0.16em; }
+
+  .hero__cta { gap: 10px; margin: 24px 0 20px; }
+  .hero__cta .btn { flex: 1 1 100%; justify-content: center; }
+
+  .hero__stats { margin-top: 34px; }
+  .hero__stats div { padding: 15px 10px; }
+  .hero__stats small { font-size: 9px; letter-spacing: 0.12em; }
+
+  .tracker-sub { font-size: 10.5px; letter-spacing: 0.12em; gap: 4px 10px; }
+  .tracker-sub__item + .tracker-sub__item::before { margin-right: 10px; }
+
+  /* a pill that wraps to four rows stops reading as a pill */
+  .ticker {
+    border-radius: 18px;
+    padding: 14px 16px;
+    gap: 8px 16px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .ticker__item b { font-size: 13.5px; margin-left: 5px; }
+
+  .ca { gap: 8px 10px; padding: 12px; }
+  .ca__value { min-width: 0; font-size: 10.5px; }
+
+  .arcade__tabs { gap: 8px; }
+  .tab { padding: 10px 15px; font-size: 13px; }
+
+  .step { padding: 30px 20px 24px; }
+  .footer__top { gap: 18px; }
+}
 
 /* ------------------------------------------------------- reduced motion */
 

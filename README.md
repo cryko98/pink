@@ -122,16 +122,17 @@ with no redeploy. The dollar amount is that total at the current SOL price, and
 the page re-reads it every minute (pausing while the tab is hidden).
 
 The one wrinkle: the 754 SOL pump.fun reports as donated did not move through
-this wallet. On chain it has received about 7.8 SOL. Three ways to square that,
-all in [`.env.example`](.env.example):
+this wallet. On chain it has only ever received about 7.77 of it. The remaining
+`746.226118` is the built-in default for `DONATED_SOL_OFFSET`, so **nothing
+needs configuring** — the page shows 754 SOL and climbs from there on its own.
 
-| Setting | Shows today | Then |
-| --- | --- | --- |
-| nothing | ~7.8 SOL | rises with every deposit |
-| `DONATED_SOL_OFFSET=746.23` | 754 SOL | rises with every deposit |
-| `DONATED_SOL=754` | 754 SOL | pinned until the wallet passes 754, then on-chain |
+Two escape hatches, both in [`.env.example`](.env.example):
 
-The offset is the recommended one: correct number now, automatic from then on.
+| Setting | Effect |
+| --- | --- |
+| `DONATED_SOL_OFFSET=0` | show only what this wallet has actually received |
+| `DONATED_SOL=754` | a hard floor; the on-chain reading overtakes it once larger |
+
 If pump.fun ever publishes a donated figure in its coin API — today it exposes
 `is_charity` and nothing else — the handler picks it up and both settings stop
 mattering.

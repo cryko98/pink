@@ -458,9 +458,11 @@
 
   function amount(value) {
     if (value == null || !isFinite(value)) return null;
-    if (Number.isInteger(value)) return value.toLocaleString('en-US');
-    if (value >= 1000) return value.toFixed(0);
-    if (value >= 1) return value.toFixed(2);
+    /* round first, so 754.0000002 prints as 754 and not 754.00 */
+    const rounded = Math.round(value * 100) / 100;
+    if (Number.isInteger(rounded)) return rounded.toLocaleString('en-US');
+    if (rounded >= 1000) return Math.round(rounded).toLocaleString('en-US');
+    if (rounded >= 1) return rounded.toFixed(2);
     return value.toFixed(4);
   }
 
@@ -501,7 +503,18 @@
         const parts = ['Donated to BCRF'];
         if (data.solPrice) parts.push(amount(donated.sol) + ' SOL at $' + data.solPrice.toFixed(2));
         parts.push(clock());
-        if (meta) meta.textContent = parts.join(' · ');
+
+        /* separate elements, so a narrow screen wraps between the parts
+           instead of breaking one of them mid-number */
+        if (meta) {
+          meta.textContent = '';
+          parts.forEach((part) => {
+            const span = document.createElement('span');
+            span.className = 'tracker-sub__item';
+            span.textContent = part;
+            meta.appendChild(span);
+          });
+        }
         if (dot) dot.classList.add('is-live');
 
         usd.title = 'The SOL total routed to BCRF, valued at the live SOL price.';
