@@ -837,20 +837,41 @@ section { position: relative; }
   background: linear-gradient(180deg, #ffb2e2 0%, var(--pink) 34%, var(--rose) 74%, var(--berry) 100%);
 }
 
+/* The sweep sits still and clips itself to the coin's circle; the band that
+   travels is the pseudo-element inside it. Doing it the other way round — a
+   blended layer that moves — lets the browser composite it against the whole
+   3D scene instead of the face, which shows up as a hard rectangle across the
+   coin the moment it is rotated. */
 .coin3d__shine {
   position: absolute;
   inset: 0;
   border-radius: 50%;
+  clip-path: circle(50% at 50% 50%);
+  overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(118deg, transparent 38%, rgba(255, 255, 255, 0.75) 48%, transparent 58%);
-  mix-blend-mode: screen;
+  backface-visibility: hidden;
+}
+
+.coin3d__shine::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  background: linear-gradient(
+    118deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.5) 46%,
+    rgba(255, 255, 255, 0.78) 50%,
+    rgba(255, 255, 255, 0.5) 54%,
+    transparent 62%
+  );
   animation: coinShine 5s linear infinite;
 }
 
 @keyframes coinShine {
-  0%   { transform: translateX(-45%); opacity: 0; }
-  25%  { opacity: 1; }
-  100% { transform: translateX(45%); opacity: 0; }
+  0%   { transform: translateX(-70%); opacity: 0; }
+  22%  { opacity: 1; }
+  78%  { opacity: 1; }
+  100% { transform: translateX(70%); opacity: 0; }
 }
 
 .coin-scene__ring {
