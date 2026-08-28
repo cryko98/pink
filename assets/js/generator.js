@@ -238,7 +238,21 @@
 
   /* =========================================================== rendering */
 
+  /* The server already checks this, but the value ends up in an <img> src and
+     a window.open, so it is checked again here rather than trusted twice. */
+  function isSafeResult(value) {
+    if (typeof value !== 'string') return false;
+    if (value.startsWith('data:image/')) return true;
+    try {
+      const url = new URL(value, location.href);
+      return url.protocol === 'https:' && /(^|\.)fal\.(media|run|ai)$/.test(url.hostname);
+    } catch {
+      return false;
+    }
+  }
+
   function showResult(url) {
+    if (!isSafeResult(url)) throw new Error('The renderer returned an unexpected image location.');
     el.before.src = state.sourceDataUrl;
     el.after.src = url;
     state.resultUrl = url;

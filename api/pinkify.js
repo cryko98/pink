@@ -135,6 +135,41 @@ function readBody(req) {
   });
 }
 
+/* This endpoint is the only one that spends money, so it only answers requests
+   that a browser made from this site's own pages.
+
+   Sec-Fetch-Site is set by the browser itself and cannot be forged by a page,
+   so a cross-site or "none" value is a hard no. Origin and Referer are the
+   fallback for browsers that omit it. A client sending none of the three is
+   not a browser on this site, and is refused — which is what stops someone
+   pointing a script at the endpoint and burning the fal.ai credits. */
+function sameOriginOnly(req) {
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+  const fetchSite = req.headers['sec-fetch-site'];
+
+  if (fetchSite) return fetchSite === 'same-origin';
+
+  const stated = req.headers.origin || req.headers.referer;
+  if (!stated || !host) return false;
+
+  try {
+    return new URL(stated).host.toLowerCase() === host;
+  } catch {
+    return false;
+  }
+}
+
+/* fal hands back a URL that goes straight into an <img> and a fetch(), so it
+   has to be one of theirs and it has to be https. */
+function isFalUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && /(^|\.)fal\.(media|run|ai)$/.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 /* Best-effort abuse brake. Serverless instances get recycled, so this only
    catches obvious hammering - it is not a real rate limiter. */
 const BUCKET = new Map();
@@ -214,9 +249,16 @@ export default async function handler(req, res) {
   const key = process.env.FAL_KEY;
   const query = req.query || {};
 
+  /* no CORS headers anywhere: nothing off-site is meant to call this */
+  res.setHeader('Vary', 'Origin');
+
   if (req.method === 'OPTIONS') {
     res.setHeader('Allow', 'GET, POST, OPTIONS');
     return json(res, 204, {});
+  }
+
+  if (!sameOriginOnly(req)) {
+    return json(res, 403, { error: 'This endpoint only answers requests from the site itself.' });
   }
 
   /* capability ping - lets the front-end choose AI mode vs local mode */
@@ -268,6 +310,9 @@ export default async function handler(req, res) {
     const image = (result.data && result.data.images && result.data.images[0]) || (result.data && result.data.image);
     if (!image || !image.url) {
       return json(res, 502, { error: 'fal.ai returned no image. Try another style or a different photo.' });
+    }
+    if (!isFalUrl(image.url)) {
+      return json(res, 502, { error: 'The renderer returned an unexpected image location.' });
     }
 
     return json(res, 200, {

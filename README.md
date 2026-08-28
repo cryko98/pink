@@ -142,6 +142,56 @@ second.
 
 ---
 
+## Security
+
+The site has no database, no accounts, no wallet connection and no admin
+surface, so the things worth protecting are narrow and specific.
+
+**Nothing can inject code into the page.** There are no inline `<script>`
+blocks, no `eval`, and no `innerHTML` that writes anything but an empty string,
+so [`vercel.json`](vercel.json) can serve a strict `script-src 'self'` policy
+with no `unsafe-inline` escape hatch. The rest of the policy is closed by
+default: `default-src 'self'`, `object-src 'none'`, `base-uri 'none'`,
+`form-action 'none'`, and an allowlist naming exactly the four outside origins
+the page legitimately touches — Google Fonts for the CSS and the font files,
+Dexscreener for the chart frame, fal.media for generated images. Verified with
+the real policy served locally: zero violations, everything still works.
+
+**The site cannot be framed.** `frame-ancestors 'none'` plus
+`X-Frame-Options: DENY`, so it cannot be wrapped in a lookalike page and
+clickjacked. HSTS is preloaded, `Referrer-Policy` is tight, and
+`Permissions-Policy` switches off every device API.
+
+**The endpoint that spends money only answers this site.**
+[`api/pinkify.js`](api/pinkify.js) is the one route with a paid key behind it.
+It rejects anything whose `Sec-Fetch-Site` is not `same-origin` — a header the
+browser sets and a page cannot forge — falling back to `Origin`/`Referer` when
+it is absent, and refusing clients that send none of the three. A script
+pointed at the endpoint gets a 403 rather than a bill. On top of that: a model
+allowlist so it cannot be turned into a general-purpose proxy for the account,
+an 8 MB body cap, a strict data-URI check on the upload, and a per-IP brake.
+The URL fal hands back is checked to be an https fal host before it reaches an
+`<img>` — on the server and again in the browser.
+
+**No secret has ever been in the repo.** `.env` is ignored; only
+`.env.example` is tracked, and it holds names, not values. `FAL_KEY` lives in
+the Vercel project settings and is only ever read server-side. There are zero
+npm dependencies, so there is no supply chain to compromise.
+
+What this does **not** cover, and what is worth knowing:
+
+* **Your accounts are the real attack surface.** Anyone who gets into the
+  GitHub or Vercel account can change the site, contract address included.
+  Turn on 2FA for both. That single step matters more than everything above.
+* **Nothing stops a copycat.** A phishing clone on a similar domain is a
+  separate problem from this site's security — the defence is that people
+  verify the contract address, which is why it is repeated in the hero, the
+  buy section and the footer.
+* **The tracker reports what pump.fun reports.** It is read-only and cannot be
+  influenced from the browser, but it is only as correct as its source.
+
+---
+
 PINK COIN is a memecoin with no intrinsic value and no expectation of financial
 return. Nothing here is financial advice. Not affiliated with or endorsed by the
 Breast Cancer Research Foundation, pump.fun, or Donate.gg.
