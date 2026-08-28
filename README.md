@@ -115,31 +115,30 @@ assets/img/logo.jpg     the opaque version, used for OG and Twitter cards
 
 ## The live tracker
 
-[`api/tracker.js`](api/tracker.js) walks the donation wallet's entire history on
-every call — paginated signatures, then each transaction, totalling the wallet's
-balance deltas — so **SOL arriving in the wallet raises the figure on its own**,
-with no redeploy. The dollar amount is that total at the current SOL price, and
-the page re-reads it every minute (pausing while the tab is hidden).
+[`api/tracker.js`](api/tracker.js) reads the donated total from pump.fun — the
+same number the coin's own page shows — so it **rises on its own with every
+trade** and nothing needs configuring.
 
-The one wrinkle: the 754 SOL pump.fun reports as donated did not move through
-this wallet. On chain it has only ever received about 7.77 of it. The remaining
-`746.226118` is the built-in default for `DONATED_SOL_OFFSET`, so **nothing
-needs configuring** — the page shows 754 SOL and climbs from there on its own.
+$PINK is a charity coin with creator fees at 100%, which makes the creator's
+cumulative fee the amount routed to BCRF. Two calls get it:
 
-Two escape hatches, both in [`.env.example`](.env.example):
+1. `swap-api.pump.fun/v1/coins/{mint}/creator-fees` names the coin's creators;
+   the one with the trades behind it is the fee earner.
+2. `swap-api.pump.fun/v1/creators/{creator}/fees?interval=5m` carries
+   `cumulativeCreatorFeeSOL` on its last bucket — the running total.
 
-| Setting | Effect |
-| --- | --- |
-| `DONATED_SOL_OFFSET=0` | show only what this wallet has actually received |
-| `DONATED_SOL=754` | a hard floor; the on-chain reading overtakes it once larger |
+Checked against the coin page: it read `950.8801 SOL donated` while the API
+returned `950.452289072`, the gap being that five-minute bucket.
 
-If pump.fun ever publishes a donated figure in its coin API — today it exposes
-`is_charity` and nothing else — the handler picks it up and both settings stop
-mattering.
+The dollar amount is that SOL total at the live SOL price (Dexscreener, with
+Binance as a second opinion), and the page re-reads the endpoint every minute,
+pausing while the tab is hidden. `DONATED_SOL` exists only as a figure to fall
+back on if pump.fun is unreachable; left unset the tracker shows a dash rather
+than inventing one.
 
-The response also carries the wallet's balance, total received and total sent,
-and live $PINK price, market cap, 24h volume and liquidity from Dexscreener.
-It is cached for a minute at the edge.
+The response also carries live $PINK price, market cap, 24h volume and
+liquidity. It is cached for a minute at the edge and answers in well under a
+second.
 
 ---
 

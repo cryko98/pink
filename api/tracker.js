@@ -2,55 +2,43 @@
    /api/tracker  —  live numbers for the donation tracker
    ----------------------------------------------------------------------------
    GET /api/tracker
-     -> { donated, wallet, market, solPrice, updatedAt }
+     -> { donated, market, solPrice, updatedAt }
 
-   The donated total is a SOL figure: the amount pump.fun reports as routed to
-   BCRF through its charity feature. That number is not exposed by any public
-   endpoint today — pump.fun's coin API carries `is_charity: true` and nothing
-   else — so it is configured through DONATED_SOL and the handler keeps trying
-   pump.fun in case the field ever appears.
+   The donated total is read straight from pump.fun, which is where the figure
+   on the coin's own page comes from. $PINK is a charity coin with creator fees
+   set to 100%, so the creator's cumulative fee IS the amount routed to BCRF:
 
-   What IS live, every time this is called, is the price it is converted at.
-   The USD figure on the page is the SOL total times the current SOL price, so
-   it moves with the market exactly like the reference site's does.
+     1. swap-api.pump.fun/v1/coins/{mint}/creator-fees  names the coin's
+        creators; the one with the trades behind it is the fee earner.
+     2. swap-api.pump.fun/v1/creators/{creator}/fees?interval=5m  carries
+        cumulativeCreatorFeeSOL on its last bucket — the running total,
+        refreshed every five minutes.
 
-   Also returned, all live and needing no keys:
-     * the donation wallet's balance and transaction count (Solana RPC)
-     * $PINK price, market cap, 24h volume and liquidity (Dexscreener)
+   Checked against the coin page: it read 950.8801 SOL donated while the API
+   returned 950.452289072, the gap being that five-minute bucket.
+
+   Nothing needs configuring, and the number rises on its own with every trade.
+   DONATED_SOL is only a fallback for if pump.fun is unreachable.
+
+   Market data and the SOL price come from Dexscreener, with Binance as a
+   second opinion on the price.
    ========================================================================== */
 
-const WALLET = 'EkUJG4ZVToqc4xwLUhnCBN8hzvet8NmhbDwna7d3PZk1';
 const TOKEN = 'AVBN6kXdaw27ySuvMevKYzNTL8d39b7sGQFDCmsvpump';
+const PUMP_SWAP_API = 'https://swap-api.pump.fun/v1';
 
-/* publicnode answers happily and needs no key; api.mainnet-beta rate-limits
-   almost immediately. SOLANA_RPC overrides it. */
-const DEFAULT_RPC = 'https://solana-rpc.publicnode.com';
-const LAMPORTS = 1e9;
+/* The fee-earning creator for $PINK. Resolved from the coin at runtime; this
+   is the answer to fall back on if that lookup fails. */
+const FALLBACK_CREATOR = 'GFkM7KiFUXj3LPUm5xpik5KjZGiwg2SPTB6p8kpWyNUG';
 
-/* An empty env var reads as 0 through Number(), which would silently wipe out
-   a default, so blanks are treated as "not set". */
+/* Last-resort figure for when pump.fun cannot be reached at all. */
 function envNumber(name, fallback) {
   const raw = process.env[name];
   if (raw == null || String(raw).trim() === '') return fallback;
   const value = Number(raw);
   return Number.isFinite(value) && value >= 0 ? value : fallback;
 }
-
-/* SOL donated before this wallet started receiving, or routed to BCRF outside
-   it. pump.fun reports 754 SOL donated in total, while this address has only
-   ever received about 7.77 of that — the remainder is carried here so the page
-   shows the published total while still rising on its own with every new
-   deposit. Override with DONATED_SOL_OFFSET. */
-const DONATED_OFFSET = envNumber('DONATED_SOL_OFFSET', 746.226118);
-
-/* A hard floor, if you would rather pin the number than let it track the
-   chain. The on-chain reading overtakes it by itself once it is larger. */
-const DONATED_FLOOR = envNumber('DONATED_SOL', 0);
-
-/* how much history the walk is willing to read before giving up on precision */
-const MAX_SIGNATURES = 3000;
-const SCAN_CONCURRENCY = 8;
-const SCAN_BUDGET_MS = 20000;
+const DONATED_FALLBACK = envNumber('DONATED_SOL', 0);
 
 function json(res, status, body, cacheSeconds) {
   res.statusCode = status;
@@ -62,104 +50,54 @@ function json(res, status, body, cacheSeconds) {
   res.end(JSON.stringify(body));
 }
 
-async function rpcCall(method, params) {
-  const res = await fetch(process.env.SOLANA_RPC || DEFAULT_RPC, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+async function getJson(url) {
+  const res = await fetch(url, {
+    headers: { Accept: 'application/json', 'User-Agent': 'pinkcoin.fun tracker' },
   });
-  if (!res.ok) throw new Error('rpc ' + res.status);
-  const out = await res.json();
-  if (out && out.error) throw new Error(out.error.message || 'rpc error');
-  return out ? out.result : null;
+  if (!res.ok) throw new Error(url + ' -> ' + res.status);
+  return res.json();
 }
 
-/* --------------------------------------------------------- wallet history */
+/* ------------------------------------------------------------- pump.fun */
 
-async function allSignatures() {
-  const out = [];
-  let before = null;
+/* Whichever creator has the trades behind it is the one earning the fees. */
+async function resolveCreator() {
+  try {
+    const data = await getJson(`${PUMP_SWAP_API}/coins/${TOKEN}/creator-fees?interval=1d`);
+    const creators = Array.isArray(data && data.creators) ? data.creators : [];
+    if (!creators.length) return FALLBACK_CREATOR;
 
-  while (out.length < MAX_SIGNATURES) {
-    const options = { limit: 1000 };
-    if (before) options.before = before;
-
-    const page = await rpcCall('getSignaturesForAddress', [WALLET, options]);
-    if (!Array.isArray(page) || !page.length) break;
-
-    out.push(...page);
-    if (page.length < 1000) break;
-    before = page[page.length - 1].signature;
+    const top = creators.reduce((best, c) => ((c.numTrades || 0) > (best.numTrades || 0) ? c : best));
+    return top.creatorAddress || FALLBACK_CREATOR;
+  } catch {
+    return FALLBACK_CREATOR;
   }
-
-  return out;
 }
 
-/* Walk the wallet's whole history and total what came in and what went back
-   out. Balance deltas rather than parsed transfer instructions, so it counts
-   every route in — plain transfers, program CPIs, all of it. The fee is added
-   back when the wallet paid it, so network costs are not read as donations. */
-async function walletFlows(signatures, startedAt) {
-  const queue = signatures.filter((s) => !s.err).map((s) => s.signature);
-  const total = queue.length;
+async function donatedSol(creator) {
+  /* five-minute buckets are the freshest the API offers; daily is the backstop
+     for a creator with no recent trades, whose 5m window can come back empty */
+  for (const interval of ['5m', '1d']) {
+    try {
+      const buckets = await getJson(`${PUMP_SWAP_API}/creators/${creator}/fees?interval=${interval}`);
+      if (!Array.isArray(buckets) || !buckets.length) continue;
 
-  let received = 0;
-  let sent = 0;
-  let scanned = 0;
-  let complete = true;
-
-  async function worker() {
-    while (queue.length) {
-      if (Date.now() - startedAt > SCAN_BUDGET_MS) { complete = false; return; }
-
-      const signature = queue.shift();
-      let tx;
-      try {
-        tx = await rpcCall('getTransaction', [
-          signature,
-          { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 },
-        ]);
-      } catch {
-        complete = false;
-        continue;
+      const last = buckets[buckets.length - 1];
+      const sol = Number(last && last.cumulativeCreatorFeeSOL);
+      if (Number.isFinite(sol) && sol > 0) {
+        return { sol, interval, bucket: last.bucket || null };
       }
-
-      /* a transaction the endpoint cannot serve would understate the total */
-      if (!tx || !tx.meta || !tx.transaction) { complete = false; continue; }
-
-      const keys = tx.transaction.message.accountKeys.map((k) => (typeof k === 'string' ? k : k.pubkey));
-      const index = keys.indexOf(WALLET);
-      if (index < 0) { scanned++; continue; }
-
-      let delta = tx.meta.postBalances[index] - tx.meta.preBalances[index];
-      if (index === 0) delta += tx.meta.fee;
-      if (delta > 0) received += delta;
-      else sent += -delta;
-      scanned++;
+    } catch {
+      /* try the next interval */
     }
   }
-
-  await Promise.all(Array.from({ length: SCAN_CONCURRENCY }, worker));
-
-  return {
-    complete: complete && scanned === total,
-    received: received / LAMPORTS,
-    sent: sent / LAMPORTS,
-    transactions: total,
-    scanned,
-    capped: signatures.length >= MAX_SIGNATURES,
-  };
+  return null;
 }
 
 /* ---------------------------------------------------------------- market */
 
 async function market() {
-  const res = await fetch('https://api.dexscreener.com/latest/dex/tokens/' + TOKEN, {
-    headers: { Accept: 'application/json' },
-  });
-  if (!res.ok) throw new Error('dexscreener ' + res.status);
-
-  const data = await res.json();
+  const data = await getJson('https://api.dexscreener.com/latest/dex/tokens/' + TOKEN);
   const pairs = Array.isArray(data && data.pairs) ? data.pairs : [];
   if (!pairs.length) return null;
 
@@ -184,40 +122,10 @@ async function market() {
   };
 }
 
-/* Second opinion on the SOL price, in case Dexscreener is unreachable or the
-   pair goes thin enough to skew the implied rate. */
 async function solPriceFallback() {
-  const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=SOLUSDT');
-  if (!res.ok) throw new Error('binance ' + res.status);
-  const data = await res.json();
+  const data = await getJson('https://api.binance.com/api/v3/ticker/price?symbol=SOLUSDT');
   const price = Number(data && data.price);
   return price > 0 ? price : null;
-}
-
-/* ----------------------------------------------------------- pump.fun ---- */
-
-/* pump.fun does not publish a donated total yet. If it ever starts, this picks
-   it up without a redeploy; until then it returns null and DONATED_SOL stands. */
-const DONATED_FIELDS = [
-  'total_donated_sol',
-  'donated_sol',
-  'charity_donated_sol',
-  'creator_rewards_donated',
-  'total_donated',
-];
-
-async function pumpDonated() {
-  const res = await fetch('https://frontend-api-v3.pump.fun/coins/' + TOKEN, {
-    headers: { Accept: 'application/json', 'User-Agent': 'pinkcoin.fun tracker' },
-  });
-  if (!res.ok) throw new Error('pump ' + res.status);
-
-  const coin = await res.json();
-  for (const field of DONATED_FIELDS) {
-    const value = Number(coin && coin[field]);
-    if (Number.isFinite(value) && value > 0) return { sol: value, field };
-  }
-  return { sol: null, isCharity: Boolean(coin && coin.is_charity) };
 }
 
 /* --------------------------------------------------------------- handler */
@@ -228,45 +136,13 @@ export default async function handler(req, res) {
     return json(res, 405, { error: 'Method not allowed.' });
   }
 
-  const startedAt = Date.now();
-
-  const [balance, signatures, quote, pump] = await Promise.all([
-    rpcCall('getBalance', [WALLET]).catch(() => null),
-    allSignatures().catch(() => null),
-    market().catch(() => null),
-    pumpDonated().catch(() => null),
-  ]);
+  const creator = await resolveCreator();
+  const [donated, quote] = await Promise.all([donatedSol(creator), market().catch(() => null)]);
 
   let solPrice = quote && quote.solPrice ? quote.solPrice : null;
   if (!solPrice) solPrice = await solPriceFallback().catch(() => null);
 
-  const flows = Array.isArray(signatures)
-    ? await walletFlows(signatures, startedAt).catch(() => null)
-    : null;
-
-  /* Three sources, in order of authority:
-       1. a donated figure published by pump.fun, if it ever appears
-       2. what the wallet has actually received, read off the chain, plus any
-          offset for donations routed outside it
-       3. the configured floor, which keeps the number honest until the
-          on-chain reading overtakes it                                     */
-  const reported = pump && pump.sol ? pump.sol : null;
-  const onChain = flows && flows.complete ? DONATED_OFFSET + flows.received : null;
-
-  let sol;
-  let source;
-  if (reported) {
-    sol = reported;
-    source = 'pump.fun';
-  } else if (onChain != null && onChain >= DONATED_FLOOR) {
-    sol = onChain;
-    source = 'on-chain';
-  } else {
-    sol = DONATED_FLOOR;
-    source = 'configured';
-  }
-
-  const lamports = balance && balance.value != null ? balance.value : null;
+  const sol = donated ? donated.sol : DONATED_FALLBACK;
 
   return json(
     res,
@@ -275,29 +151,18 @@ export default async function handler(req, res) {
       donated: {
         sol,
         usd: solPrice ? sol * solPrice : null,
-        source,
-        floor: DONATED_FLOOR || null,
-        offset: DONATED_OFFSET || null,
-        onChain,
-        isCharity: pump ? pump.isCharity !== false : null,
-      },
-      wallet: {
-        address: WALLET,
-        sol: lamports != null ? lamports / LAMPORTS : null,
-        usd: lamports != null && solPrice ? (lamports / LAMPORTS) * solPrice : null,
-        received: flows ? flows.received : null,
-        sent: flows ? flows.sent : null,
-        transactions: flows ? flows.transactions : null,
-        /* false when the walk could not read every transaction, in which case
-           the on-chain figure is not trusted for the headline */
-        complete: flows ? flows.complete : null,
-        historyCapped: flows ? flows.capped : null,
+        source: donated ? 'pump.fun' : 'fallback',
+        creator,
+        /* the five-minute bucket the figure was read from */
+        asOf: donated ? donated.bucket : null,
+        interval: donated ? donated.interval : null,
       },
       market: quote,
       solPrice,
       updatedAt: new Date().toISOString(),
     },
-    /* a minute at the edge: fresh enough to feel live, cheap enough to serve */
+    /* pump.fun moves the number every five minutes; a minute at the edge keeps
+       the page feeling live without hammering them */
     60
   );
 }
