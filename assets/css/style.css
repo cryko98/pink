@@ -1685,6 +1685,14 @@ section { position: relative; }
   .hero__cta { gap: 10px; margin: 24px 0 20px; }
   .hero__cta .btn { flex: 1 1 100%; justify-content: center; }
 
+  /* the two socials share a row, so adding Telegram does not cost a fourth */
+  .hero__cta .btn--social {
+    flex: 1 1 calc(50% - 5px);
+    padding-inline: 12px;
+    font-size: 14px;
+    gap: 7px;
+  }
+
   .hero__stats { margin-top: 34px; }
   .hero__stats div { padding: 15px 10px; }
   .hero__stats small { font-size: 9px; letter-spacing: 0.12em; }
